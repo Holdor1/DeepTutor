@@ -1,0 +1,239 @@
+/* ==========================================================================
+   Sitor 1:1 Classroom Studio Theme (Physical Whiteboard & Classic Chalkboard)
+   ========================================================================== */
+
+.dt-wb-root {
+  /* Sitor Exact Warm Sand-Linen Gallery Wall + Satin Aluminum Whiteboard */
+  --wb-studio-bg: radial-gradient(
+    ellipse 76% 68% at 50% 44%,
+    #f1eee7 0%,
+    #e6e1d7 58%,
+    #dad4c7 100%
+  );
+  --wb-studio-ink: #2a2824;
+  --wb-studio-muted: #767066;
+  --wb-studio-subtle: #a49e94;
+  --wb-studio-pill-bg: rgba(255, 255, 255, 0.94);
+  --wb-studio-pill-border: rgba(42, 40, 36, 0.1);
+  --wb-studio-track: #cac4b8;
+  --wb-studio-fill: #2c2925;
+  --wb-accent: #c85a42;
+
+  --wb-board-surface: radial-gradient(
+    ellipse at 24% 16%,
+    #ffffff 0%,
+    #fdfcf9 58%,
+    #f7f6f1 100%
+  );
+  --wb-ink: #1f1e1b;
+  --wb-muted: #6e6a61;
+  --wb-border: rgba(34, 33, 30, 0.11);
+  --wb-code-bg: rgba(246, 245, 240, 0.95);
+
+  /* Crisp sleek 5px satin brushed-aluminum bezel matching Sitor /learn */
+  --wb-frame-bg: linear-gradient(
+    180deg,
+    #ecebe7 0%,
+    #dfdeda 50%,
+    #d0cfca 100%
+  );
+  --wb-frame-border: rgba(58, 54, 46, 0.15);
+  --wb-frame-shadow:
+    0 24px 62px -14px rgba(52, 43, 30, 0.17),
+    0 6px 20px -6px rgba(52, 43, 30, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.07);
+  --wb-inner-recess:
+    inset 0 1.5px 5px rgba(30, 26, 20, 0.06),
+    inset 0 0 0 1px rgba(30, 26, 20, 0.06);
+
+  --wb-tray-bg: linear-gradient(
+    180deg,
+    #e6e4df 0%,
+    #d6d4ce 54%,
+    #c6c3bc 100%
+  );
+  --wb-tray-lip: rgba(255, 255, 255, 0.78);
+  --wb-tray-shadow:
+    0 10px 22px -6px rgba(42, 35, 24, 0.22),
+    0 3px 6px -2px rgba(42, 35, 24, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+
+  --wb-hand-font:
+    "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", "Caveat", "Segoe Print",
+    "Songti SC", serif;
+
+  background: var(--wb-studio-bg);
+  color: var(--wb-studio-ink);
+}
+
+/* Optional Classic Slate-Emerald Chalkboard + Oak Wooden Frame */
+.dt-wb-root[data-wb-theme="chalkboard"] {
+  --wb-studio-bg: radial-gradient(
+    ellipse 76% 68% at 50% 44%,
+    #232624 0%,
+    #1a1d1b 60%,
+    #141615 100%
+  );
+  --wb-studio-ink: #eef4f0;
+  --wb-studio-muted: #98a99f;
+  --wb-studio-subtle: #64756b;
+  --wb-studio-pill-bg: rgba(255, 255, 255, 0.08);
+  --wb-studio-pill-border: rgba(255, 255, 255, 0.14);
+  --wb-studio-track: rgba(255, 255, 255, 0.18);
+  --wb-studio-fill: #eef4f0;
+  --wb-accent: #e5a95c;
+
+  --wb-board-surface: radial-gradient(
+    ellipse at 28% 18%,
+    #1c3227 0%,
+    #13231b 60%,
+    #0e1a14 100%
+  );
+  --wb-ink: #eef6f1;
+  --wb-muted: #a2bab0;
+  --wb-border: rgba(255, 255, 255, 0.14);
+  --wb-code-bg: rgba(8, 16, 12, 0.76);
+
+  --wb-frame-bg: linear-gradient(
+    180deg,
+    #8c6642 0%,
+    #735131 52%,
+    #5c3e23 100%
+  );
+  --wb-frame-border: rgba(20, 12, 6, 0.48);
+  --wb-frame-shadow:
+    0 24px 60px -12px rgba(0, 0, 0, 0.58),
+    0 6px 18px -4px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 224, 185, 0.25),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+  --wb-inner-recess:
+    inset 0 3px 10px rgba(0, 0, 0, 0.42),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+
+  --wb-tray-bg: linear-gradient(
+    180deg,
+    #86613e 0%,
+    #6e4d2e 55%,
+    #54381e 100%
+  );
+  --wb-tray-lip: rgba(255, 224, 185, 0.24);
+  --wb-tray-shadow:
+    0 12px 24px -6px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 224, 185, 0.26);
+}
+
+/* Crisp Physical Satin-Aluminum (or Oak) Frame */
+.dt-wb-physical-frame {
+  position: relative;
+  border-radius: 7px;
+  padding: 5.5px;
+  background: var(--wb-frame-bg);
+  border: 1px solid var(--wb-frame-border);
+  box-shadow: var(--wb-frame-shadow);
+}
+
+.dt-wb-board-surface {
+  position: relative;
+  border-radius: 3px;
+  background: var(--wb-board-surface);
+  box-shadow: var(--wb-inner-recess);
+  color: var(--wb-ink);
+  overflow: hidden;
+}
+
+/* Soft daylight enamel reflection across upper-left of the physical whiteboard */
+.dt-wb-root[data-wb-theme="whiteboard"] .dt-wb-board-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(255, 255, 255, 0) 35%
+  );
+  z-index: 2;
+}
+
+/* Extruded Aluminum Marker Tray Directly Below Frame */
+.dt-wb-tray {
+  position: relative;
+  width: 86%;
+  margin: -1px auto 0;
+  height: 17px;
+  border-radius: 0 0 6px 6px;
+  background: var(--wb-tray-bg);
+  border: 1px solid var(--wb-frame-border);
+  border-top: 1px solid var(--wb-tray-lip);
+  box-shadow: var(--wb-tray-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  z-index: 5;
+}
+
+.dt-wb-hand {
+  font-family: var(--wb-hand-font);
+}
+
+/* Live 60fps Animated Dry-Erase Marker / Chalk Pen Container */
+.dt-wb-live-pen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 18;
+  will-change: transform, opacity;
+  transition: opacity 160ms ease-out;
+}
+
+/* Exact Sitor Loading State Animations ("在规划这块板面…") */
+@keyframes dt-wb-dot-pulse {
+  0%, 100% {
+    opacity: 0.22;
+    transform: scale(0.84);
+  }
+  40% {
+    opacity: 0.92;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes dt-wb-plan-pen {
+  0% {
+    transform: translate3d(0px, 0px, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(13px, -2px, 0) rotate(-3deg);
+  }
+  66% {
+    transform: translate3d(26px, 0px, 0) rotate(2deg);
+  }
+  100% {
+    transform: translate3d(0px, 0px, 0) rotate(0deg);
+  }
+}
+
+.dt-wb-plan-dot {
+  animation: dt-wb-dot-pulse 1.5s ease-in-out infinite;
+}
+.dt-wb-plan-dot-1 {
+  animation-delay: 0s;
+}
+.dt-wb-plan-dot-2 {
+  animation-delay: 0.3s;
+}
+.dt-wb-plan-dot-3 {
+  animation-delay: 0.6s;
+}
+
+.dt-wb-plan-pen-motion {
+  animation: dt-wb-plan-pen 1.5s ease-in-out infinite;
+}
+
+.dt-wb-math .katex {
+  color: inherit;
+  font-size: 1.06em;
+}

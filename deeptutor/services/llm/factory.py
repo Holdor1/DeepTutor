@@ -798,6 +798,11 @@ async def fetch_models(
 
         return await fetch_claude_code_models()
 
+    if canonical_provider_name(binding) == "antigravity":
+        from .provider_core.antigravity_cli_provider import fetch_antigravity_models
+
+        return await fetch_antigravity_models()
+
     if is_local_llm_server(base_url):
         from . import local_provider
 

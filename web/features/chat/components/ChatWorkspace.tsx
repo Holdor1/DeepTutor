@@ -1,5 +1,6 @@
 "use client";
 
+import { apiFetch, apiUrl } from "@/lib/api";
 import { COMMAND_CONFIRMATION_FAILED } from "@/features/chat/transport/command-delivery";
 
 import { useChatPartnerChoice } from "@/features/chat/controllers/useChatPartnerChoice";
@@ -27,6 +28,7 @@ import { waitForReplyLanguageSave } from "@/features/chat/controllers/reply-lang
 
 import {
   AlertCircle,
+  FolderGit2,
   NotebookPen,
   PenLine,
   RotateCcw,
@@ -59,7 +61,16 @@ import {
   GeogebraTabProvider,
   useGeogebraTabOpener,
 } from "@/context/GeogebraTabContext";
-import { Archive, PanelRight } from "lucide-react";
+import {
+  WhiteboardTabProvider,
+  useWhiteboardTabOpener,
+} from "@/context/WhiteboardTabContext";
+import { parseWhiteboardEvent } from "@/features/whiteboard/model/parse-whiteboard-event";
+import {
+  WHITEBOARD_STREAM_EVENT,
+  type WhiteboardEventEnvelope,
+} from "@/features/whiteboard/transport/event-bridge";
+import { Archive, PanelRight, Presentation } from "lucide-react";
 import ChatSessionMenu from "@/features/chat/components/ChatSessionMenu";
 import HeaderActionButton from "@/features/chat/components/HeaderActionButton";
 import { ChatLocation } from "@/features/chat/components/ChatLocation";
@@ -256,6 +267,18 @@ const VisualizeConfigPanel = dynamic(
 );
 const ResearchConfigPanel = dynamic(
   () => import("@/components/research/ResearchConfigPanel"),
+  {
+    ssr: false,
+  },
+);
+const SitorWhiteboardStage = dynamic(
+  () => import("@/features/whiteboard/components/WhiteboardTabBody"),
+  {
+    ssr: false,
+  },
+);
+const CodebaseProjectsModal = dynamic(
+  () => import("@/features/codebase/CodebaseProjectsModal"),
   {
     ssr: false,
   },
@@ -2117,6 +2140,26 @@ export default function ChatWorkspace() {
     [state.sessionKey],
   );
 
+  const [whiteboardEnabled, setWhiteboardEnabled] = useState(false);
+  const [whiteboardClassroomOpen, setWhiteboardClassroomOpen] = useState(false);
+  const [codebaseModalOpen, setCodebaseModalOpen] = useState(false);
+  const [mountedRepoCount, setMountedRepoCount] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    void apiFetch(apiUrl("/api/codebase/projects"))
+      .then((res) => (res.ok ? (res.json() as Promise<{ projects?: unknown[] }>) : null))
+      .then((data) => {
+        if (!cancelled && data && Array.isArray(data.projects)) {
+          setMountedRepoCount(data.projects.length);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [codebaseModalOpen]);
+  const pendingWhiteboardMetaRef = useRef<Record<string, unknown> | null>(null);
+
   const handleSend = useCallback(
     async (content: string) => {
       // An existing session saves its selector before the next turn starts.
@@ -2228,6 +2271,15 @@ export default function ChatWorkspace() {
       }
       if (selectedPartner) config = { ...(config ?? {}), consult_partner_id: selectedPartner, answer_by: "" };
       if (selectedPartnerGroup) config = { ...(config ?? {}), partner_discussion_group_id: selectedPartnerGroup, answer_by: "" };
+      const pendingWbMeta = pendingWhiteboardMetaRef.current;
+      pendingWhiteboardMetaRef.current = null;
+      if ((whiteboardEnabled || pendingWbMeta) && !isVisualizeMode) {
+        config = {
+          ...(config ?? {}),
+          whiteboard_enabled: true,
+          ...(pendingWbMeta ?? {}),
+        };
+      }
       config = { ...(config ?? {}),
         _resource_reuse: resourceReuse.policy,
         _persistent_knowledge_bases: retainedKnowledgeBases(state.knowledgeBases, agentNameSet, resourceReuse.policy),
@@ -2354,6 +2406,7 @@ export default function ChatWorkspace() {
       submitUserReply,
       t,
       visualizeConfig,
+      whiteboardEnabled,
     ],
   );
 
@@ -2673,6 +2726,77 @@ export default function ChatWorkspace() {
     setShowSaveModal(false);
   }, []);
 
+  const toggleBlackboardClassroom = useCallback(() => {
+    setWhiteboardEnabled(true);
+    setWhiteboardClassroomOpen((prev) => !prev);
+  }, []);
+
+  const handleEndWhiteboardLesson = useCallback(() => {
+    setWhiteboardClassroomOpen(false);
+    setWhiteboardEnabled(false);
+  }, []);
+
+  const handleSwitchWhiteboardToSplit = useCallback(() => {
+    setWhiteboardClassroomOpen(false);
+    viewerPanelRef.current?.openWhiteboardTab(
+      { boardId: `session:${state.sessionKey}`, sessionKey: state.sessionKey },
+      { focus: true },
+    );
+  }, [state.sessionKey]);
+
+  const handleAskFromWhiteboard = useCallback(
+    (
+      question: string,
+      selection?: {
+        board_id: string;
+        revision: number;
+        element_ids: string[];
+        bbox?: [number, number, number, number];
+      },
+      interruptedAt?: {
+        board_id: string;
+        revision: number;
+        beat_id: string;
+        elapsed_ms: number;
+      },
+    ) => {
+      setWhiteboardEnabled(true);
+      pendingWhiteboardMetaRef.current = {
+        whiteboard_enabled: true,
+        ...(selection ? { whiteboard_selection: selection } : {}),
+        ...(interruptedAt ? { whiteboard_interrupted_at: interruptedAt } : {}),
+      };
+      void handleSend(question);
+    },
+    [handleSend],
+  );
+
+  const handleGenerateCodebaseArchitecture = useCallback(
+    (projects: Array<{ id: string; name: string; stacks: string[] }>) => {
+      const names = projects.map((p) => `${p.name} (id: ${p.id})`).join("、");
+      setCodebaseModalOpen(false);
+      setWhiteboardEnabled(true);
+      setWhiteboardClassroomOpen(true);
+      pendingWhiteboardMetaRef.current = { whiteboard_enabled: true };
+      const prompt = `请先用 codebase_list_projects、codebase_tree 和 codebase_search / codebase_read_file 深入阅读已挂载的项目源码（${names}），厘清它们的真实分层架构与跨项目调用/数据流关系。然后使用 board_draw 的 layout="architecture" 分 4~6 拍在白板上一笔一画绘出清晰的跨项目分层架构图（每个模块节点填上 badge 项目/栈标签 和 code_ref 核心源码路径），并配口语讲解。`;
+      void handleSend(prompt);
+    },
+    [handleSend],
+  );
+
+  const handleGenerateCodebaseRoadmap = useCallback(
+    (projects: Array<{ id: string; name: string; stacks: string[] }>) => {
+      const names = projects.map((p) => `${p.name} (id: ${p.id})`).join("、");
+      setCodebaseModalOpen(false);
+      setWhiteboardEnabled(true);
+      setWhiteboardClassroomOpen(true);
+      pendingWhiteboardMetaRef.current = { whiteboard_enabled: true };
+      const prompt = `请先用 codebase_list_projects 和 codebase_tree 浏览已挂载的项目源码（${names}），找出核心入口文件、关键模块和学习依赖顺序。然后使用 board_draw 的 layout="roadmap" 分 4~6 拍在白板上画出一条从入门到精通的源码学习路线图（每个里程碑节点填上 badge 如 "阶段 1" 和 code_ref 必读源码文件），一步步讲清每个阶段该怎么读。`;
+      void handleSend(prompt);
+    },
+    [handleSend],
+  );
+
   const handleDownloadMarkdown = useCallback(() => {
     if (!state.messages.length) return;
     const title =
@@ -2687,8 +2811,16 @@ export default function ChatWorkspace() {
     <ResourceReuseContext.Provider value={resourceReuse}>
     <QuizFollowupProvider>
       <GeogebraTabProvider>
+        <WhiteboardTabProvider>
         <QuizFollowupBridge viewerPanelRef={viewerPanelRef} />
         <GeogebraTabBridge viewerPanelRef={viewerPanelRef} />
+        <WhiteboardTabBridge viewerPanelRef={viewerPanelRef} />
+        <WhiteboardTabWatcher
+          sessionKey={state.sessionKey}
+          messages={state.messages}
+          classroomOpen={whiteboardClassroomOpen}
+          viewerPanelRef={viewerPanelRef}
+        />
         <SubagentTabWatcher
           messages={state.messages}
           viewerPanelRef={viewerPanelRef}
@@ -2796,8 +2928,34 @@ export default function ChatWorkspace() {
                   </span>
                 ) : null}
               </PageBarSlot>
-              <PageBarSlot name="actions" className="flex shrink-0 items-center gap-0.5">
+              <PageBarSlot name="actions" className="flex shrink-0 items-center gap-1">
                 <PageCustomizeButton page="chat" capabilities={visibleCapabilities} compact />
+                <Tooltip label={t("Mount local source code repositories")} side="bottom">
+                  <button
+                    type="button"
+                    onClick={() => setCodebaseModalOpen(true)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 text-[12px] font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--muted)]"
+                  >
+                    <FolderGit2 size={13.5} strokeWidth={1.9} className="shrink-0 text-[var(--primary)]" />
+                    <span className="hidden sm:inline">{t("Source repos")}</span>
+                    {mountedRepoCount > 0 ? (
+                      <span className="rounded-full bg-[var(--primary)]/15 px-1.5 text-[10px] font-semibold text-[var(--primary)]">
+                        {mountedRepoCount}
+                      </span>
+                    ) : null}
+                  </button>
+                </Tooltip>
+                <Tooltip label={t("Interactive Sitor-style blackboard")} side="bottom">
+                  <button
+                    type="button"
+                    onClick={toggleBlackboardClassroom}
+                    aria-pressed={whiteboardEnabled}
+                    className="dt-sitor-board-cta"
+                  >
+                    <Presentation size={14} strokeWidth={1.9} className="shrink-0" />
+                    <span>{t("Blackboard")}</span>
+                  </button>
+                </Tooltip>
                 <HeaderActionButton
                   onClick={() => viewerPanelRef.current?.openMarkdownNoteTab()}
                   icon={NotebookPen}
@@ -2843,19 +3001,34 @@ export default function ChatWorkspace() {
               ) : !hasMessages ? (
                 // Clipped rather than pushed under the header when a short
                 // window leaves the greeting no room.
-                <div className="flex w-full flex-1 min-h-0 items-end justify-center overflow-hidden pb-14 animate-fade-in px-6">
-                  <div className="w-full max-w-[960px] flex items-center justify-center gap-4">
-                    <img
-                      src="/brand/black-logo.png"
-                      alt="DeepTutor"
-                      width={40}
-                      height={40}
-                      className="h-10 w-10 select-none dark:invert"
-                      draggable={false}
-                    />
-                    <h1 className="font-serif text-[40px] font-medium leading-[1.1] tracking-[-0.015em] text-[var(--foreground)]">
-                      {t(welcomeGreeting)}
-                    </h1>
+                <div className="dt-atelier-hero flex w-full flex-1 min-h-0 items-end justify-center overflow-hidden pb-10 animate-fade-in px-6">
+                  <div className="relative z-10 flex w-full max-w-[780px] flex-col items-center text-center">
+                    <div className="flex items-center justify-center gap-3.5">
+                      <span className="dt-atelier-crest">
+                        <img
+                          src="/brand/black-logo.png"
+                          alt={t("DeepTutor")}
+                          width={26}
+                          height={26}
+                          className="h-[26px] w-[26px] select-none dark:invert"
+                          draggable={false}
+                        />
+                      </span>
+                      <h1 className="font-serif text-[34px] sm:text-[40px] font-medium leading-[1.12] tracking-[-0.015em] text-[var(--foreground)]">
+                        {t(welcomeGreeting)}
+                      </h1>
+                    </div>
+                    <p className="mt-3 max-w-[460px] text-[13.5px] leading-relaxed text-[var(--muted-foreground)]">
+                      {t("Learn visually on a Sitor-style whiteboard — interrupt and ask anytime.")}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={toggleBlackboardClassroom}
+                      className="dt-sitor-board-cta mt-4"
+                    >
+                      <Presentation size={14} strokeWidth={1.9} className="shrink-0" />
+                      <span>{t("Open whiteboard classroom")}</span>
+                    </button>
                   </div>
                 </div>
               ) : (
@@ -3266,7 +3439,33 @@ export default function ChatWorkspace() {
               onAutoOpen={() => setViewerOpen(true)}
             />
           </div>
+          {whiteboardClassroomOpen ? (
+            <div className="fixed inset-0 z-[70] flex flex-col">
+              <SitorWhiteboardStage
+                sessionKey={state.sessionKey}
+                boardId={`session:${state.sessionKey}`}
+                mode="classroom"
+                sessionTitle={displaySessionTitle}
+                isLoadingTurn={state.isStreaming}
+                onSwitchToChat={() => setWhiteboardClassroomOpen(false)}
+                onEndLesson={handleEndWhiteboardLesson}
+                onSwitchToSplit={handleSwitchWhiteboardToSplit}
+                onOpenCodebaseModal={() => setCodebaseModalOpen(true)}
+                mountedRepoCount={mountedRepoCount}
+                onAskQuestion={handleAskFromWhiteboard}
+              />
+            </div>
+          ) : null}
+          {codebaseModalOpen ? (
+            <CodebaseProjectsModal
+              open={codebaseModalOpen}
+              onClose={() => setCodebaseModalOpen(false)}
+              onGenerateArchitecture={handleGenerateCodebaseArchitecture}
+              onGenerateRoadmap={handleGenerateCodebaseRoadmap}
+            />
+          ) : null}
         </div>
+        </WhiteboardTabProvider>
       </GeogebraTabProvider>
     </QuizFollowupProvider>
     </ResourceReuseContext.Provider>
@@ -3312,6 +3511,76 @@ function GeogebraTabBridge({
     });
     return () => controller.setOpenHandler(null);
   }, [controller, viewerPanelRef]);
+  return null;
+}
+
+function WhiteboardTabBridge({
+  viewerPanelRef,
+}: {
+  viewerPanelRef: React.MutableRefObject<SessionViewerPanelHandle | null>;
+}) {
+  const controller = useWhiteboardTabOpener();
+  useEffect(() => {
+    if (!controller) return;
+    controller.setOpenHandler((payload, options) => {
+      viewerPanelRef.current?.openWhiteboardTab(payload, options);
+    });
+    return () => controller.setOpenHandler(null);
+  }, [controller, viewerPanelRef]);
+  return null;
+}
+
+function WhiteboardTabWatcher({
+  sessionKey,
+  messages,
+  classroomOpen,
+  viewerPanelRef,
+}: {
+  sessionKey: string;
+  messages: { events?: StreamEvent[] }[];
+  classroomOpen: boolean;
+  viewerPanelRef: React.MutableRefObject<SessionViewerPanelHandle | null>;
+}) {
+  useEffect(() => {
+    const onLiveEvent = (ev: Event) => {
+      if (classroomOpen) return;
+      const detail = (ev as CustomEvent<WhiteboardEventEnvelope>).detail;
+      if (!detail || detail.sessionKey !== sessionKey) return;
+      if (detail.event.kind === "beat") {
+        viewerPanelRef.current?.openWhiteboardTab(
+          {
+            boardId: detail.event.payload.board_id,
+            title: detail.event.payload.board_title || detail.event.payload.title,
+            sessionKey,
+          },
+          { focus: false },
+        );
+      }
+    };
+    window.addEventListener(WHITEBOARD_STREAM_EVENT, onLiveEvent);
+    return () => window.removeEventListener(WHITEBOARD_STREAM_EVENT, onLiveEvent);
+  }, [sessionKey, classroomOpen, viewerPanelRef]);
+
+  useEffect(() => {
+    if (classroomOpen) return;
+    for (const msg of messages) {
+      for (const ev of msg.events ?? []) {
+        const parsed = parseWhiteboardEvent(ev);
+        if (parsed && (parsed.kind === "beat" || parsed.kind === "patch")) {
+          viewerPanelRef.current?.openWhiteboardTab(
+            {
+              boardId: parsed.payload.board_id,
+              title: parsed.kind === "beat" ? parsed.payload.board_title : parsed.payload.title,
+              sessionKey,
+            },
+            { focus: false },
+          );
+          return;
+        }
+      }
+    }
+  }, [messages, sessionKey, classroomOpen, viewerPanelRef]);
+
   return null;
 }
 

@@ -27,6 +27,7 @@ import {
   Link2,
   ListOrdered,
   PanelRight,
+  Presentation,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -71,6 +72,10 @@ const SaveToNotebookModal = dynamic(
   () => import("@/components/notebook/SaveToNotebookModal"),
   { ssr: false },
 );
+const SitorWhiteboardStage = dynamic(
+  () => import("@/features/whiteboard/components/WhiteboardTabBody"),
+  { ssr: false },
+);
 
 const COMPOSER_FADE =
   "linear-gradient(to bottom, #000 calc(100% - 32px), transparent)";
@@ -105,6 +110,7 @@ export function ReadingCompanion({
   const { t } = useTranslation();
   const {
     state,
+    sendMessage,
     submitUserReply,
     regenerateLastMessage,
     resendLastMessage,
@@ -122,7 +128,44 @@ export function ReadingCompanion({
   const [turnsOpen, setTurnsOpen] = useState(false);
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [viewerOpen, setViewerOpen] = useState(false);
+  const [whiteboardOpen, setWhiteboardOpen] = useState(false);
   const viewerPanelRef = useRef<SessionViewerPanelHandle | null>(null);
+
+  const handleAskFromWhiteboard = useCallback(
+    (
+      question: string,
+      selectionPayload?: {
+        board_id: string;
+        revision: number;
+        element_ids: string[];
+        bbox?: [number, number, number, number];
+      },
+      interruptedAt?: {
+        board_id: string;
+        revision: number;
+        beat_id: string;
+        elapsed_ms: number;
+      },
+    ) => {
+      if (state.isStreaming) return;
+      sendMessage(question, undefined, {
+        whiteboard_enabled: true,
+        ...(selectionPayload ? { whiteboard_selection: selectionPayload } : {}),
+        ...(interruptedAt ? { whiteboard_interrupted_at: interruptedAt } : {}),
+      });
+    },
+    [sendMessage, state.isStreaming],
+  );
+
+  const handleTeachPageOnWhiteboard = useCallback(() => {
+    setWhiteboardOpen(true);
+    if (!state.isStreaming && material) {
+      const prompt = selection?.quote
+        ? `请用 Sitor 白板一笔一画拆解我刚选中的这段内容，并配语音讲解：\n> ${selection.quote.slice(0, 260)}`
+        : `请结合当前正在阅读的《${material.title || material.filename}》（第 ${Math.max(1, activeLocator)} 页）核心概念，用白板分步画图并语音精讲。`;
+      sendMessage(prompt, undefined, { whiteboard_enabled: true });
+    }
+  }, [activeLocator, material, selection?.quote, sendMessage, state.isStreaming]);
 
   // Attachment cards were rendered without a click handler here, so a
   // generated file or image in the transcript simply did nothing when
@@ -317,6 +360,12 @@ export function ReadingCompanion({
         onSelect: downloadMarkdown,
       },
       {
+        key: "whiteboard",
+        icon: Presentation,
+        label: t("Open whiteboard classroom"),
+        onSelect: () => setWhiteboardOpen(true),
+      },
+      {
         key: "activity",
         icon: PanelRight,
         label: t("Activity"),
@@ -367,6 +416,23 @@ export function ReadingCompanion({
   return (
     <aside className="dt-reading-companion absolute inset-y-0 right-0 z-30 flex w-[min(420px,100%)] min-h-0 min-w-0 flex-col bg-[var(--card)] shadow-[-18px_0_42px_rgba(0,0,0,.12)] dark:bg-[var(--background)] xl:static xl:row-span-2 xl:row-start-1 xl:w-auto xl:shadow-none xl:[grid-column:-2/-1]">
       {head}
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--border)]/60 px-3.5 py-2">
+        <button
+          type="button"
+          onClick={handleTeachPageOnWhiteboard}
+          className="dt-sitor-board-cta !h-7 !px-3 !text-[11.5px]"
+        >
+          <Presentation size={13} strokeWidth={1.9} className="shrink-0" />
+          <span>{t("Teach on whiteboard")}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setWhiteboardOpen(true)}
+          className="rounded-full px-2.5 py-1 text-[11.5px] font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+        >
+          {t("Open board")}
+        </button>
+      </div>
       {/* Its own header on its own sheet: what the companion is doing and
           its three controls sit with it, not across the page in the bar.
           The question list opens here, over the conversation it jumps
@@ -511,6 +577,20 @@ export function ReadingCompanion({
         onAutoOpen={() => setViewerOpen(true)}
       />
       <ChatViewerBridges viewerPanelRef={viewerPanelRef} />
+      {whiteboardOpen ? (
+        <div className="fixed inset-0 z-[70] flex flex-col">
+          <SitorWhiteboardStage
+            sessionKey={state.sessionKey}
+            boardId={`session:${state.sessionKey}`}
+            mode="classroom"
+            sessionTitle={material?.title || material?.filename || activeConversation?.title || t("Immersive reading")}
+            isLoadingTurn={state.isStreaming}
+            onSwitchToChat={() => setWhiteboardOpen(false)}
+            onEndLesson={() => setWhiteboardOpen(false)}
+            onAskQuestion={handleAskFromWhiteboard}
+          />
+        </div>
+      ) : null}
     </aside>
   );
 }

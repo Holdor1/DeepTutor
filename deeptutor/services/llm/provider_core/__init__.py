@@ -9,6 +9,7 @@ from .base import GenerationSettings, LLMProvider, LLMResponse, ToolCallRequest
 
 if TYPE_CHECKING:
     from .anthropic_provider import AnthropicProvider
+    from .antigravity_cli_provider import AntigravityCLIProvider
     from .azure_openai_provider import AzureOpenAIProvider
     from .claude_code_provider import ClaudeCodeProvider
     from .codebuddy_http_provider import CodeBuddyHTTPProvider
@@ -19,6 +20,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "AnthropicProvider",
+    "AntigravityCLIProvider",
     "AzureOpenAIProvider",
     "ClaudeCodeProvider",
     "CodeBuddyHTTPProvider",
@@ -35,6 +37,7 @@ __all__ = [
 
 _LAZY_TYPES = {
     "AnthropicProvider": ("anthropic_provider", "AnthropicProvider"),
+    "AntigravityCLIProvider": ("antigravity_cli_provider", "AntigravityCLIProvider"),
     "AzureOpenAIProvider": ("azure_openai_provider", "AzureOpenAIProvider"),
     "ClaudeCodeProvider": ("claude_code_provider", "ClaudeCodeProvider"),
     "CodeBuddyHTTPProvider": ("codebuddy_http_provider", "CodeBuddyHTTPProvider"),

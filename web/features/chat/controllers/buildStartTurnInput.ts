@@ -19,6 +19,7 @@ const RUNTIME_ONLY_CONFIG_KEYS = new Set([
   "consult_partner_id",
   "partner_discussion_group_id",
   "answer_by",
+  "whiteboard_enabled",
 ]);
 
 function invalid(message: string): never {
@@ -126,6 +127,15 @@ export function buildStartTurnInput(input: StartTurnInput): StartTurnCommand {
     ...(input.partnerDiscussionGroupId ? { partner_discussion_group_id: input.partnerDiscussionGroupId } : {}),
     ...(input.answerBy ? { answer_by: input.answerBy } : {}),
     auto_route: input.autoRoute ?? null,
+    ...(input.whiteboardEnabled !== undefined
+      ? { whiteboard_enabled: input.whiteboardEnabled }
+      : {}),
+    ...(input.whiteboardSelection
+      ? { whiteboard_selection: input.whiteboardSelection }
+      : {}),
+    ...(input.whiteboardInterruptedAt
+      ? { whiteboard_interrupted_at: input.whiteboardInterruptedAt }
+      : {}),
     ...(input.capabilityOnce ? { capability_once: true } : {}),
   });
 }

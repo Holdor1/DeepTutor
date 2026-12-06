@@ -52,6 +52,7 @@ import {
   NotebookPen,
   Paperclip,
   Plus,
+  Presentation,
   UserRound,
   UsersRound,
   X,
@@ -80,6 +81,7 @@ import {
   useOptionalQuizFollowupController,
 } from "@/context/QuizFollowupContext";
 import type { GeogebraTabPayload } from "@/context/GeogebraTabContext";
+import type { WhiteboardTabPayload } from "@/features/whiteboard/model/types";
 import { apiFetch, apiUrl } from "@/lib/api";
 import { isChatFileLink, isChatVideoLessonLink } from "@/lib/chat-file-link";
 import { filenameFromDisposition } from "@/lib/content-disposition";
@@ -144,6 +146,10 @@ const ChatMarkdownNoteTabBody = dynamic(
 const Geogebra = dynamic(() => import("@/components/Geogebra"), {
   ssr: false,
 });
+const WhiteboardTabBody = dynamic(
+  () => import("@/features/whiteboard/components/WhiteboardTabBody"),
+  { ssr: false },
+);
 
 /* Resizable width — the panel overlays from the right and the chat shell
    reserves space for it via the ``--viewer-width`` CSS var (see globals.css).
@@ -151,30 +157,38 @@ const Geogebra = dynamic(() => import("@/components/Geogebra"), {
    together while dragging. */
 const VIEWER_WIDTH_VAR = "--viewer-width";
 const VIEWER_WIDTH_KEY = "dt:viewer-width";
+const VIEWER_WIDTH_WB_KEY = "dt:viewer-width:whiteboard";
 const VIEWER_WIDTH_DEFAULT = 520;
 const VIEWER_WIDTH_MIN = 400;
 const VIEWER_WIDTH_MAX = 960;
+const VIEWER_WIDTH_WB_MAX = 1480;
 
-function clampViewerWidth(px: number): number {
-  // Hard floor/ceiling, plus a soft ceiling that always leaves the chat
-  // column ~30% of the viewport so the panel can't swallow the conversation.
+function clampViewerWidth(px: number, wideClassroom = false): number {
+  const maxPx = wideClassroom ? VIEWER_WIDTH_WB_MAX : VIEWER_WIDTH_MAX;
+  const maxRatio = wideClassroom ? 0.78 : 0.7;
   const ceiling =
     typeof window !== "undefined"
-      ? Math.max(
-          VIEWER_WIDTH_MIN,
-          Math.min(VIEWER_WIDTH_MAX, window.innerWidth * 0.7),
-        )
-      : VIEWER_WIDTH_MAX;
+      ? Math.max(VIEWER_WIDTH_MIN, Math.min(maxPx, window.innerWidth * maxRatio))
+      : maxPx;
   return Math.round(Math.max(VIEWER_WIDTH_MIN, Math.min(px, ceiling)));
 }
 
-function readStoredViewerWidth(): number {
-  if (typeof window === "undefined") return VIEWER_WIDTH_DEFAULT;
-  const raw = browserStorage.readRaw("local", VIEWER_WIDTH_KEY);
+function readStoredViewerWidth(wideClassroom = false): number {
+  if (typeof window === "undefined") {
+    return wideClassroom ? 960 : VIEWER_WIDTH_DEFAULT;
+  }
+  const key = wideClassroom ? VIEWER_WIDTH_WB_KEY : VIEWER_WIDTH_KEY;
+  const raw = browserStorage.readRaw("local", key);
   const parsed = raw ? Number(raw) : NaN;
-  return Number.isFinite(parsed)
-    ? clampViewerWidth(parsed)
-    : VIEWER_WIDTH_DEFAULT;
+  if (Number.isFinite(parsed)) {
+    return clampViewerWidth(parsed, wideClassroom);
+  }
+  if (wideClassroom) {
+    // Sitor-style wide classroom default: ~62% of viewport (e.g. ~1190px on 1920p)
+    // while keeping a comfortable chat column on the left.
+    return clampViewerWidth(Math.round(window.innerWidth * 0.62), true);
+  }
+  return VIEWER_WIDTH_DEFAULT;
 }
 
 /* ------------------------------------------------------------------ */
@@ -204,6 +218,12 @@ type ViewerTab =
       script: string;
       /** A blank board the learner draws on, with GeoGebra's own tools. */
       editable?: boolean;
+    }
+  | {
+      kind: "whiteboard";
+      id: string;
+      label: string;
+      boardId: string;
     }
   | { kind: "new"; id: string; label: string }
   | {
@@ -242,6 +262,11 @@ export interface SessionViewerPanelHandle {
   clearSideChatSource(sessionId: string, sourceMessageId: number | string | null): void;
   /** Opens (or focuses) an interactive GeoGebra applet tab. */
   openGeogebraTab(payload: GeogebraTabPayload): void;
+  /** Opens (or focuses) the Sitor-style interactive blackboard tab. */
+  openWhiteboardTab(
+    payload?: WhiteboardTabPayload,
+    options?: { focus?: boolean },
+  ): void;
   /** Opens (first time) or live-updates a connected subagent's run tab. */
   openSubagentTab(callId: string, label: string, events: StreamEvent[], focus?: boolean): void;
   /** Opens the panel and switches to the Activity home (where the
@@ -466,6 +491,8 @@ function tabIcon(tab: ViewerTab): LucideIcon {
       return MessageSquarePlus;
     case "geogebra":
       return Compass;
+    case "whiteboard":
+      return Presentation;
     case "subagent":
       return Bot;
     case "new":
@@ -544,10 +571,11 @@ function SessionViewerPanelInner(
   // re-styles one DOM node per frame instead of re-rendering the whole panel
   // every pointer move — the difference between janky and buttery.
   const widthRef = useRef(VIEWER_WIDTH_DEFAULT);
+  const isWhiteboardActiveRef = useRef(false);
   useEffect(() => {
     // Restore the persisted width after mount (kept out of the initial render
     // so server and client agree on the fallback width).
-    widthRef.current = readStoredViewerWidth();
+    widthRef.current = readStoredViewerWidth(isWhiteboardActiveRef.current);
     document.documentElement.style.setProperty(
       VIEWER_WIDTH_VAR,
       `${widthRef.current}px`,
@@ -556,6 +584,7 @@ function SessionViewerPanelInner(
 
   const startResize = useCallback((e: React.PointerEvent) => {
     e.preventDefault();
+    const wideMode = isWhiteboardActiveRef.current;
     document.documentElement.dataset.viewerResizing = "true";
     document.body.style.userSelect = "none";
     document.body.style.cursor = "col-resize";
@@ -571,7 +600,7 @@ function SessionViewerPanelInner(
     let pendingX = e.clientX;
     const apply = () => {
       rafId = 0;
-      const w = clampViewerWidth(window.innerWidth - inset - pendingX);
+      const w = clampViewerWidth(window.innerWidth - inset - pendingX, wideMode);
       widthRef.current = w;
       document.documentElement.style.setProperty(VIEWER_WIDTH_VAR, `${w}px`);
     };
@@ -590,7 +619,7 @@ function SessionViewerPanelInner(
       window.removeEventListener("pointerup", onUp);
       browserStorage.writeRaw(
         "local",
-        VIEWER_WIDTH_KEY,
+        wideMode ? VIEWER_WIDTH_WB_KEY : VIEWER_WIDTH_KEY,
         String(widthRef.current),
       );
     };
@@ -1004,6 +1033,32 @@ function SessionViewerPanelInner(
     [onAutoOpen],
   );
 
+  const whiteboardSeenRef = useRef<Set<string>>(new Set());
+  const openWhiteboardTab = useCallback(
+    (payload?: WhiteboardTabPayload, options?: { focus?: boolean }) => {
+      const boardId = payload?.boardId || `session:${tabsKey}`;
+      const id = `whiteboard:${tabsKey}`;
+      const isNew = !whiteboardSeenRef.current.has(id);
+      whiteboardSeenRef.current.add(id);
+      const label = payload?.title || t("Blackboard");
+      setTabs((prev) => {
+        const existingIdx = prev.findIndex((tab) => tab.id === id);
+        const tab: ViewerTab = { kind: "whiteboard", id, label, boardId };
+        if (existingIdx >= 0) {
+          const next = [...prev];
+          next[existingIdx] = tab;
+          return next;
+        }
+        return [...prev, tab];
+      });
+      if (isNew || options?.focus !== false) {
+        setActiveTabId(id);
+        onAutoOpen();
+      }
+    },
+    [onAutoOpen, t, tabsKey],
+  );
+
   // A connected subagent's run streams into its own tab. The first call (when
   // the consult starts) reveals + focuses the tab; later calls only refresh its
   // events, so live streaming never yanks the user off whatever they're viewing.
@@ -1165,6 +1220,7 @@ function SessionViewerPanelInner(
       closeSideChatThread,
       clearSideChatSource,
       openGeogebraTab,
+      openWhiteboardTab,
       openSubagentTab,
       focusActivityHome,
     }),
@@ -1178,6 +1234,7 @@ function SessionViewerPanelInner(
       closeSideChatThread,
       clearSideChatSource,
       openGeogebraTab,
+      openWhiteboardTab,
       openSubagentTab,
       focusActivityHome,
     ],
@@ -1347,6 +1404,16 @@ function SessionViewerPanelInner(
   // paste a URL or pick a local file to open as the first tab.
   const visible = open && entered;
   const activeTab = tabs.find((tab) => tab.id === activeTabId) ?? null;
+  const isWhiteboardActive = activeTab?.kind === "whiteboard";
+  useEffect(() => {
+    isWhiteboardActiveRef.current = isWhiteboardActive;
+    const targetWidth = readStoredViewerWidth(isWhiteboardActive);
+    widthRef.current = targetWidth;
+    document.documentElement.style.setProperty(
+      VIEWER_WIDTH_VAR,
+      `${targetWidth}px`,
+    );
+  }, [isWhiteboardActive]);
   const fileTab = activeTab?.kind === "file" ? activeTab : null;
   const fileSource = fileTab?.source;
   const sourceUrl = fileSource?.url;
@@ -1507,12 +1574,21 @@ function SessionViewerPanelInner(
             script={activeTab.script}
             editable={activeTab.editable}
           />
+        ) : activeTab?.kind === "whiteboard" ? (
+          <WhiteboardTabBody
+            key={activeTab.id}
+            sessionKey={tabsKey}
+            boardId={activeTab.boardId}
+          />
         ) : activeTab?.kind === "new" ? (
           <ViewerLauncher
             onOpenUrl={(url) => openFromNewTab(() => openWebTab(url))}
             onOpenLocalFile={(file) => openFromNewTab(() => openLocalFile(file))}
             onOpenMarkdownNote={() => openFromNewTab(openMarkdownNoteTab)}
             onOpenGeogebraBoard={() => openFromNewTab(openGeogebraBoard)}
+            onOpenWhiteboard={() =>
+              openFromNewTab(() => openWhiteboardTab(undefined, { focus: true }))
+            }
             // Always open: beside a draft it is a conversation of its own.
             onOpenSideChat={(responder) =>
               openFromNewTab(() => openSideChatTab({ responder }))

@@ -1025,6 +1025,7 @@
       "Body_admin_import_users_api_auth_users_import_post": {
         "properties": {
           "file": {
+            "contentMediaType": "application/octet-stream",
             "format": "binary",
             "title": "File",
             "type": "string"
@@ -1046,6 +1047,7 @@
           "files": {
             "default": [],
             "items": {
+              "contentMediaType": "application/octet-stream",
               "format": "binary",
               "type": "string"
             },
@@ -1104,6 +1106,7 @@
       "Body_import_docx_api_documents_import_docx_post": {
         "properties": {
           "file": {
+            "contentMediaType": "application/octet-stream",
             "format": "binary",
             "title": "File",
             "type": "string"
@@ -1118,6 +1121,7 @@
       "Body_import_preview_api_question_notebook_practice_import_preview_post": {
         "properties": {
           "file": {
+            "contentMediaType": "application/octet-stream",
             "format": "binary",
             "title": "File",
             "type": "string"
@@ -1141,6 +1145,7 @@
       "Body_import_visualizer_api_visualizers_import_post": {
         "properties": {
           "file": {
+            "contentMediaType": "application/octet-stream",
             "format": "binary",
             "title": "File",
             "type": "string"
@@ -1155,6 +1160,7 @@
       "Body_library_add": {
         "properties": {
           "file": {
+            "contentMediaType": "application/octet-stream",
             "description": "Raw file bytes",
             "format": "binary",
             "title": "File",
@@ -1183,6 +1189,7 @@
           "file": {
             "anyOf": [
               {
+                "contentMediaType": "application/octet-stream",
                 "format": "binary",
                 "type": "string"
               },
@@ -1199,6 +1206,7 @@
       "Body_preview_office_upload_api_file_preview_pdf_post": {
         "properties": {
           "file": {
+            "contentMediaType": "application/octet-stream",
             "format": "binary",
             "title": "File",
             "type": "string"
@@ -1234,6 +1242,7 @@
       "Body_speech_to_text_api_voice_stt_post": {
         "properties": {
           "file": {
+            "contentMediaType": "application/octet-stream",
             "format": "binary",
             "title": "File",
             "type": "string"
@@ -1259,6 +1268,7 @@
       "Body_upload_avatar_api_auth_profile_avatar_put": {
         "properties": {
           "file": {
+            "contentMediaType": "application/octet-stream",
             "format": "binary",
             "title": "File",
             "type": "string"
@@ -1278,6 +1288,7 @@
           },
           "files": {
             "items": {
+              "contentMediaType": "application/octet-stream",
               "format": "binary",
               "type": "string"
             },
@@ -1317,6 +1328,7 @@
       "Body_upload_material_api_reading_materials_post": {
         "properties": {
           "file": {
+            "contentMediaType": "application/octet-stream",
             "format": "binary",
             "title": "File",
             "type": "string"
@@ -1331,6 +1343,7 @@
       "Body_upload_note_asset_api_documents__doc_id__assets_post": {
         "properties": {
           "file": {
+            "contentMediaType": "application/octet-stream",
             "format": "binary",
             "title": "File",
             "type": "string"
@@ -11086,6 +11099,21 @@
         "title": "ResumeBookRequest",
         "type": "object"
       },
+      "RevertBoardRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "title": "RevertBoardRequest",
+        "type": "object"
+      },
       "ReviewCardRequest": {
         "properties": {
           "card_id": {
@@ -11492,6 +11520,21 @@
           "recovery_interval_seconds"
         ],
         "title": "RuntimeStatus",
+        "type": "object"
+      },
+      "SaveStudentStrokesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "strokes": {
+            "items": {
+              "$ref": "#/components/schemas/StudentStrokeItem"
+            },
+            "maxItems": 500,
+            "title": "Strokes",
+            "type": "array"
+          }
+        },
+        "title": "SaveStudentStrokesRequest",
         "type": "object"
       },
       "ServerPayload": {
@@ -12252,6 +12295,67 @@
           }
         },
         "title": "StatusColors",
+        "type": "object"
+      },
+      "StudentStrokeItem": {
+        "additionalProperties": false,
+        "properties": {
+          "color": {
+            "default": "#f472b6",
+            "maxLength": 24,
+            "title": "Color",
+            "type": "string"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "points": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "maxItems": 4000,
+            "title": "Points",
+            "type": "array"
+          },
+          "stroke_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stroke Id"
+          },
+          "width": {
+            "default": 2.5,
+            "maximum": 24.0,
+            "minimum": 0.5,
+            "title": "Width",
+            "type": "number"
+          }
+        },
+        "title": "StudentStrokeItem",
         "type": "object"
       },
       "SubagentMessageRequest": {
@@ -13750,6 +13854,52 @@
             ],
             "default": null,
             "title": "Tools"
+          },
+          "whiteboard_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Whiteboard Enabled"
+          },
+          "whiteboard_interrupted_at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhiteboardInterruptPoint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "whiteboard_selection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhiteboardSelection"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "whiteboard_voice_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Whiteboard Voice Enabled"
           },
           "workspace_id": {
             "anyOf": [
@@ -15816,6 +15966,42 @@
         "title": "WebSourceSyncJobInfo",
         "type": "object"
       },
+      "WhiteboardInterruptPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "beat_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Beat Id",
+            "type": "string"
+          },
+          "board_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Board Id",
+            "type": "string"
+          },
+          "elapsed_ms": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Elapsed Ms",
+            "type": "integer"
+          },
+          "revision": {
+            "minimum": 0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "board_id",
+          "revision",
+          "beat_id"
+        ],
+        "title": "WhiteboardInterruptPoint",
+        "type": "object"
+      },
       "WhiteboardPinRequest": {
         "properties": {
           "event_id": {
@@ -15829,6 +16015,93 @@
           "event_id"
         ],
         "title": "WhiteboardPinRequest",
+        "type": "object"
+      },
+      "WhiteboardSelection": {
+        "additionalProperties": false,
+        "properties": {
+          "beat_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Beat Id"
+          },
+          "board_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Board Id",
+            "type": "string"
+          },
+          "crop_attachment_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Crop Attachment Id"
+          },
+          "element_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Element Ids",
+            "type": "array"
+          },
+          "region_norm": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Region Norm"
+          },
+          "revision": {
+            "minimum": 0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "user_sketch_note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "User Sketch Note"
+          }
+        },
+        "required": [
+          "board_id",
+          "revision"
+        ],
+        "title": "WhiteboardSelection",
         "type": "object"
       },
       "WorkspaceCreateRequest": {
@@ -71522,6 +71795,345 @@
         "summary": "Text To Speech",
         "tags": [
           "voice"
+        ]
+      }
+    },
+    "/api/whiteboard/boards/{board_id}/revert": {
+      "post": {
+        "description": "Revert a blackboard cleanly to an earlier revision.",
+        "operationId": "revert_whiteboard_api_whiteboard_boards__board_id__revert_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "board_id",
+            "required": true,
+            "schema": {
+              "title": "Board Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevertBoardRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Revert Whiteboard Api Whiteboard Boards  Board Id  Revert Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revert Whiteboard",
+        "tags": [
+          "whiteboard"
+        ]
+      }
+    },
+    "/api/whiteboard/boards/{board_id}/steps": {
+      "get": {
+        "description": "List incremental beat steps after *from_rev* for timeline replay or reconnect.",
+        "operationId": "list_whiteboard_steps_api_whiteboard_boards__board_id__steps_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "board_id",
+            "required": true,
+            "schema": {
+              "title": "Board Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from_rev",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "From Rev",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Whiteboard Steps Api Whiteboard Boards  Board Id  Steps Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Whiteboard Steps",
+        "tags": [
+          "whiteboard"
+        ]
+      }
+    },
+    "/api/whiteboard/boards/{board_id}/student-strokes": {
+      "put": {
+        "description": "Persist learner freehand chalk/pen annotations independently of AI beats.",
+        "operationId": "save_student_strokes_api_whiteboard_boards__board_id__student_strokes_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "board_id",
+            "required": true,
+            "schema": {
+              "title": "Board Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveStudentStrokesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Save Student Strokes Api Whiteboard Boards  Board Id  Student Strokes Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Student Strokes",
+        "tags": [
+          "whiteboard"
+        ]
+      }
+    },
+    "/api/whiteboard/sessions/{session_id}": {
+      "get": {
+        "description": "Return the active blackboard state, checkpoints, and strokes for a session.",
+        "operationId": "get_session_whiteboard_api_whiteboard_sessions__session_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "dt_token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dt Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Session Whiteboard Api Whiteboard Sessions  Session Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Session Whiteboard",
+        "tags": [
+          "whiteboard"
         ]
       }
     },

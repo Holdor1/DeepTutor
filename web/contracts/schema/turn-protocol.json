@@ -1393,6 +1393,52 @@
           "title": "Type",
           "type": "string"
         },
+        "whiteboard_enabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Whiteboard Enabled"
+        },
+        "whiteboard_interrupted_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WhiteboardInterruptPoint"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "whiteboard_selection": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WhiteboardSelection"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "whiteboard_voice_enabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Whiteboard Voice Enabled"
+        },
         "workspace_id": {
           "anyOf": [
             {
@@ -1895,6 +1941,129 @@
         "protocol_version"
       ],
       "title": "UserInputCommand",
+      "type": "object"
+    },
+    "WhiteboardInterruptPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "beat_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Beat Id",
+          "type": "string"
+        },
+        "board_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Board Id",
+          "type": "string"
+        },
+        "elapsed_ms": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Elapsed Ms",
+          "type": "integer"
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "board_id",
+        "revision",
+        "beat_id"
+      ],
+      "title": "WhiteboardInterruptPoint",
+      "type": "object"
+    },
+    "WhiteboardSelection": {
+      "additionalProperties": false,
+      "properties": {
+        "beat_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Beat Id"
+        },
+        "board_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "title": "Board Id",
+          "type": "string"
+        },
+        "crop_attachment_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Crop Attachment Id"
+        },
+        "element_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Element Ids",
+          "type": "array"
+        },
+        "region_norm": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Region Norm"
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "user_sketch_note": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "User Sketch Note"
+        }
+      },
+      "required": [
+        "board_id",
+        "revision"
+      ],
+      "title": "WhiteboardSelection",
       "type": "object"
     }
   },

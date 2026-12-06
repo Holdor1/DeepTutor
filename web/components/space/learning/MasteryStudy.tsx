@@ -18,6 +18,7 @@ import {
   Map as MapIcon,
   MessageCircle,
   PanelRight,
+  Presentation,
   Sparkles,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -116,6 +117,10 @@ const MasteryComposer = dynamic(
 );
 const LevelUpCelebration = dynamic(
   () => import("./LevelUpCelebration").then(module => module.LevelUpCelebration),
+  { ssr: false },
+);
+const SitorWhiteboardStage = dynamic(
+  () => import("@/features/whiteboard/components/WhiteboardTabBody"),
   { ssr: false },
 );
 
@@ -229,6 +234,32 @@ export function MasteryStudy({
   );
   const [viewerOpen, setViewerOpen] = useState(false);
   const [showSaveModal, setShowSaveModal] = useState(false);
+  const [whiteboardOpen, setWhiteboardOpen] = useState(false);
+  const handleAskFromWhiteboard = useCallback(
+    (
+      question: string,
+      selection?: {
+        board_id: string;
+        revision: number;
+        element_ids: string[];
+        bbox?: [number, number, number, number];
+      },
+      interruptedAt?: {
+        board_id: string;
+        revision: number;
+        beat_id: string;
+        elapsed_ms: number;
+      },
+    ) => {
+      if (state.isStreaming || sessionLoading || sessionError) return;
+      sendMessage(question, undefined, {
+        whiteboard_enabled: true,
+        ...(selection ? { whiteboard_selection: selection } : {}),
+        ...(interruptedAt ? { whiteboard_interrupted_at: interruptedAt } : {}),
+      });
+    },
+    [sendMessage, sessionError, sessionLoading, state.isStreaming],
+  );
   const sessionActivity = buildSessionActivity(state.messages);
   /* ── Transcript scrolling ────────────────────────────────────────────
      Was a bare `scrollIntoView` keyed on message count — no notion of the
@@ -652,6 +683,16 @@ export function MasteryStudy({
         />
 
         <div className="flex shrink-0 items-center gap-1.5 pl-2">
+          <Tooltip label={t("Interactive Sitor-style blackboard")}>
+            <button
+              type="button"
+              onClick={() => setWhiteboardOpen(true)}
+              className="dt-sitor-board-cta"
+            >
+              <Presentation className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden md:inline">{t("Blackboard")}</span>
+            </button>
+          </Tooltip>
           <Tooltip label={t("Save to Notebook")}>
             <button
               type="button"
@@ -910,6 +951,20 @@ export function MasteryStudy({
         onAutoOpen={() => setViewerOpen(true)}
       />
       <ChatViewerBridges viewerPanelRef={viewerPanelRef} />
+      {whiteboardOpen ? (
+        <div className="fixed inset-0 z-[70] flex flex-col">
+          <SitorWhiteboardStage
+            sessionKey={state.sessionKey}
+            boardId={`session:${state.sessionKey}`}
+            mode="classroom"
+            sessionTitle={waypoint.name || topicDisplayName(topic, t)}
+            isLoadingTurn={state.isStreaming}
+            onSwitchToChat={() => setWhiteboardOpen(false)}
+            onEndLesson={() => setWhiteboardOpen(false)}
+            onAskQuestion={handleAskFromWhiteboard}
+          />
+        </div>
+      ) : null}
     </main>
   );
 }

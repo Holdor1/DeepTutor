@@ -9,7 +9,11 @@
   "paths": [
     "deeptutor/agents/visualize",
     "deeptutor/visualizers",
-    "deeptutor/api/routers/visualizers.py"
+    "deeptutor/whiteboard",
+    "deeptutor/codebase",
+    "deeptutor/api/routers/visualizers.py",
+    "deeptutor/api/routers/whiteboard.py",
+    "deeptutor/api/routers/codebase.py"
   ],
   "capabilities": {
     "visualize": {
@@ -46,12 +50,50 @@
   "loops": {
     "visualization_generation": {
       "class_path": "deeptutor.visualizers.loop_capability:VisualizationLoopCapability"
+    },
+    "whiteboard": {
+      "class_path": "deeptutor.whiteboard.loop_extension:WhiteboardLoopExtension"
+    },
+    "codebase": {
+      "class_path": "deeptutor.codebase.loop_extension:CodebaseLoopExtension"
     }
   },
   "tools": {
     "submit_visualization": {
       "class_path": "deeptutor.visualizers.tool:SubmitVisualizationTool",
       "order": 37
+    },
+    "board_draw": {
+      "class_path": "deeptutor.whiteboard.tools:BoardDrawTool",
+      "order": 104
+    },
+    "board_update": {
+      "class_path": "deeptutor.whiteboard.tools:BoardUpdateTool",
+      "order": 105
+    },
+    "board_clear": {
+      "class_path": "deeptutor.whiteboard.tools:BoardClearTool",
+      "order": 106
+    },
+    "board_checkpoint": {
+      "class_path": "deeptutor.whiteboard.tools:BoardCheckpointTool",
+      "order": 107
+    },
+    "codebase_list_projects": {
+      "class_path": "deeptutor.codebase.tools:CodebaseListProjectsTool",
+      "order": 108
+    },
+    "codebase_tree": {
+      "class_path": "deeptutor.codebase.tools:CodebaseTreeTool",
+      "order": 109
+    },
+    "codebase_search": {
+      "class_path": "deeptutor.codebase.tools:CodebaseSearchTool",
+      "order": 110
+    },
+    "codebase_read_file": {
+      "class_path": "deeptutor.codebase.tools:CodebaseReadFileTool",
+      "order": 111
     }
   },
   "routes": [
@@ -65,6 +107,28 @@
       },
       "auth": "learning",
       "order": 784
+    },
+    {
+      "reference": "deeptutor.api.routers.whiteboard:router",
+      "options": {
+        "prefix": "/api/whiteboard",
+        "tags": [
+          "whiteboard"
+        ]
+      },
+      "auth": "learning",
+      "order": 785
+    },
+    {
+      "reference": "deeptutor.api.routers.codebase:router",
+      "options": {
+        "prefix": "/api/codebase",
+        "tags": [
+          "codebase"
+        ]
+      },
+      "auth": "learning",
+      "order": 786
     }
   ],
   "commands": [],

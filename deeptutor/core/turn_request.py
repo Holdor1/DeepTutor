@@ -159,6 +159,27 @@ class MasteryCardSkip(BaseModel):
 MemoryReference = Literal["recent", "profile", "scope", "preferences", "summary"]
 
 
+class WhiteboardSelection(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    board_id: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+    revision: int = Field(ge=0)
+    element_ids: list[str] = Field(default_factory=list, max_length=64)
+    beat_id: str | None = Field(default=None, max_length=64)
+    region_norm: list[float] | None = Field(default=None, min_length=4, max_length=4)
+    crop_attachment_id: str | None = Field(default=None, max_length=64)
+    user_sketch_note: str | None = Field(default=None, max_length=500)
+
+
+class WhiteboardInterruptPoint(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    board_id: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+    revision: int = Field(ge=0)
+    beat_id: str = Field(min_length=1, max_length=64)
+    elapsed_ms: int = Field(default=0, ge=0)
+
+
 class TurnRequest(BaseModel):
     """Validated turn input; ``config`` contains capability options only.
 
@@ -252,6 +273,10 @@ class TurnRequest(BaseModel):
     # ``deeptutor.capabilities.handoff``.
     answer_by: str | None = Field(default=None, pattern=r"^(partner|subagent):\S.*$")
     auto_route: bool | None = None
+    whiteboard_enabled: bool | None = None
+    whiteboard_voice_enabled: bool | None = None
+    whiteboard_selection: WhiteboardSelection | None = None
+    whiteboard_interrupted_at: WhiteboardInterruptPoint | None = None
 
     @field_validator("reply_language_override")
     @classmethod

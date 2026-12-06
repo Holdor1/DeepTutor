@@ -9,6 +9,8 @@ import type {
   ReadingReference,
   ReadingViewport,
   TimedMediaViewport,
+  WhiteboardInterruptPoint,
+  WhiteboardSelection,
 } from "@/contracts/generated/turn-protocol";
 
 export interface StartTurnInput {
@@ -67,6 +69,9 @@ export interface StartTurnInput {
   /** Hand the turn to a partner or a connected agent: `partner:<id>` / `subagent:<name>`. */
   answerBy?: string | null;
   autoRoute?: boolean | null;
+  whiteboardEnabled?: boolean | null;
+  whiteboardSelection?: WhiteboardSelection | null;
+  whiteboardInterruptedAt?: WhiteboardInterruptPoint | null;
   /** Run `capability` for this turn only; the session keeps its own mode. */
   capabilityOnce?: boolean;
 }

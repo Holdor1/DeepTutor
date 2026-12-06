@@ -97,6 +97,22 @@ export type TimedMediaId = string | null;
 export type TimeSeconds1 = number;
 export type Tools = string[] | null;
 export type Type1 = "message" | "start_turn";
+export type WhiteboardEnabled = boolean | null;
+export type BeatId = string;
+export type BoardId = string;
+export type ElapsedMs = number;
+export type Revision1 = number;
+export type BeatId1 = string | null;
+export type BoardId1 = string;
+export type CropAttachmentId = string | null;
+/**
+ * @maxItems 64
+ */
+export type ElementIds = string[];
+export type RegionNorm = [number, number, number, number] | null;
+export type Revision2 = number;
+export type UserSketchNote = string | null;
+export type WhiteboardVoiceEnabled = boolean | null;
 export type WorkspaceId = string | null;
 export type WorkspaceMode = string | null;
 export type AfterSeq = number;
@@ -336,6 +352,10 @@ export interface StartTurnCommand {
   timed_media_viewport?: TimedMediaViewport | null;
   tools?: Tools;
   type?: Type1;
+  whiteboard_enabled?: WhiteboardEnabled;
+  whiteboard_interrupted_at?: WhiteboardInterruptPoint | null;
+  whiteboard_selection?: WhiteboardSelection | null;
+  whiteboard_voice_enabled?: WhiteboardVoiceEnabled;
   workspace_id?: WorkspaceId;
   workspace_mode?: WorkspaceMode;
 }
@@ -448,6 +468,29 @@ export interface ReadingViewport {
  */
 export interface TimedMediaViewport {
   time_seconds: TimeSeconds1;
+}
+/**
+ * This interface was referenced by `TurnProtocolDocument`'s JSON-Schema
+ * via the `definition` "WhiteboardInterruptPoint".
+ */
+export interface WhiteboardInterruptPoint {
+  beat_id: BeatId;
+  board_id: BoardId;
+  elapsed_ms?: ElapsedMs;
+  revision: Revision1;
+}
+/**
+ * This interface was referenced by `TurnProtocolDocument`'s JSON-Schema
+ * via the `definition` "WhiteboardSelection".
+ */
+export interface WhiteboardSelection {
+  beat_id?: BeatId1;
+  board_id: BoardId1;
+  crop_attachment_id?: CropAttachmentId;
+  element_ids?: ElementIds;
+  region_norm?: RegionNorm;
+  revision: Revision2;
+  user_sketch_note?: UserSketchNote;
 }
 /**
  * This interface was referenced by `TurnProtocolDocument`'s JSON-Schema

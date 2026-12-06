@@ -1,0 +1,385 @@
+/* ==========================================================================
+   Sitor Warm Atelier — Full-App Editorial Studio Design System
+   Applies a cohesive warm sunlit linen studio aesthetic across all 25
+   DeepTutor modules, harmonizing the workspace shell, sidebar island,
+   chat hero, composer, cards, and Sitor physical whiteboard into one
+   handcrafted desktop-grade learning studio.
+   ========================================================================== */
+
+:root,
+:root.theme-snow,
+:root[data-ui-layout="modern"].theme-snow {
+  --atelier-desk: radial-gradient(
+    ellipse 84% 72% at 54% 34%,
+    #f2eee5 0%,
+    #e9e3d7 64%,
+    #e0d9ca 100%
+  );
+  --atelier-sheet: linear-gradient(180deg, #fcfaf5 0%, #f9f6ee 100%);
+  --atelier-sidebar-bg: rgba(253, 250, 244, 0.58);
+  --atelier-sidebar-border: rgba(58, 48, 36, 0.08);
+  --atelier-sheet-border: rgba(58, 48, 36, 0.09);
+  --atelier-sheet-shadow:
+    0 16px 42px -16px rgba(54, 42, 24, 0.13),
+    0 3px 10px -3px rgba(54, 42, 24, 0.05);
+  --atelier-pill-bg: #fffefb;
+  --atelier-pill-shadow:
+    0 1px 3px rgba(52, 40, 26, 0.08),
+    0 0 0 1px rgba(58, 48, 36, 0.06);
+
+  --background: #faf8f3;
+  --foreground: #26221d;
+  --card: #fffefb;
+  --card-foreground: #26221d;
+  --popover: #fffdf9;
+  --popover-foreground: #26221d;
+  --primary: #be5932;
+  --primary-foreground: #fffdf9;
+  --secondary: #f1ece1;
+  --secondary-foreground: #26221d;
+  --muted: #ece6d9;
+  --muted-foreground: #756d62;
+  --accent: rgba(190, 89, 50, 0.085);
+  --accent-foreground: #26221d;
+  --border: rgba(58, 48, 36, 0.105);
+  --input: rgba(58, 48, 36, 0.14);
+  --ring: #be5932;
+  --surface-raised: #fffefb;
+  --shadow-raised:
+    0 18px 46px -12px rgba(56, 42, 24, 0.14),
+    0 4px 12px -4px rgba(56, 42, 24, 0.06);
+
+  --dt-ink: 42 36 30;
+  --dt-shadow-xs:
+    0 0 0 1px rgba(58, 48, 36, 0.06),
+    0 1px 2px rgba(54, 42, 24, 0.05);
+  --dt-shadow-sm:
+    0 0 0 1px rgba(58, 48, 36, 0.07),
+    0 2px 6px rgba(54, 42, 24, 0.06),
+    0 8px 20px -8px rgba(54, 42, 24, 0.09);
+  --dt-shadow-md:
+    0 0 0 1px rgba(58, 48, 36, 0.08),
+    0 4px 10px rgba(54, 42, 24, 0.08),
+    0 14px 32px -10px rgba(54, 42, 24, 0.14);
+  --dt-radius-sm: 8px;
+  --dt-radius-md: 10px;
+  --dt-radius-lg: 14px;
+}
+
+/* Warm Obsidian Atelier for Dark Mode */
+:root.dark,
+:root[data-ui-layout="modern"].dark {
+  --atelier-desk: radial-gradient(
+    ellipse 84% 72% at 54% 34%,
+    #191715 0%,
+    #131210 66%,
+    #0e0d0c 100%
+  );
+  --atelier-sheet: linear-gradient(180deg, #1f1d1a 0%, #1a1816 100%);
+  --atelier-sidebar-bg: rgba(31, 29, 26, 0.62);
+  --atelier-sidebar-border: rgba(255, 245, 232, 0.075);
+  --atelier-sheet-border: rgba(255, 245, 232, 0.08);
+  --atelier-sheet-shadow:
+    0 20px 48px -16px rgba(0, 0, 0, 0.55),
+    0 4px 14px -4px rgba(0, 0, 0, 0.32);
+  --atelier-pill-bg: #292623;
+  --atelier-pill-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(255, 245, 232, 0.08);
+
+  --primary: #d97850;
+  --ring: #d97850;
+  --accent: rgba(217, 120, 80, 0.13);
+}
+
+/* --------------------------------------------------------------------------
+   1. Floating Studio Shell & Floating Sidebar Island (Desktop >= 768px)
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  :root:not(.theme-glass) {
+    --viewer-inset: 10px;
+  }
+
+  :root:not(.theme-glass) [data-desktop-shell] {
+    background: var(--atelier-desk);
+    padding: 10px 10px 10px 8px;
+    gap: 8px;
+  }
+
+  :root:not(.theme-glass) [data-desktop-sidebar] {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+  }
+
+  :root:not(.theme-glass) [data-desktop-sidebar] > *,
+  :root:not(.theme-glass) [data-desktop-sidebar] aside {
+    height: 100%;
+    border-radius: 16px;
+    border: 1px solid var(--atelier-sidebar-border);
+    background: var(--atelier-sidebar-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 2px 12px -4px rgba(54, 42, 24, 0.06);
+  }
+
+  :root:not(.theme-glass) [data-desktop-main] {
+    border-radius: 18px;
+    background: var(--atelier-sheet);
+    border: 1px solid var(--atelier-sheet-border);
+    box-shadow: var(--atelier-sheet-shadow);
+  }
+
+  /* Keep the floating right viewer panel aligned inside the warm studio margin */
+  :root:not(.theme-glass) .dt-viewer-panel {
+    top: 10px;
+    bottom: 10px;
+    height: calc(100dvh - 20px);
+    right: 10px;
+    border-radius: 18px;
+    border: 1px solid var(--atelier-sheet-border);
+    box-shadow: var(--atelier-sheet-shadow);
+    overflow: hidden;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Refined Floating Sidebar Navigation & Tactile Action Pills
+   -------------------------------------------------------------------------- */
+:root:not(.theme-glass) .dt-product-sidebar {
+  border-right: 0;
+  --dt-nav-radius: 9px;
+  --dt-nav-row: 33px;
+}
+
+:root:not(.theme-glass) .dt-category-pill {
+  background: var(--atelier-pill-bg);
+  box-shadow: var(--atelier-pill-shadow);
+  border-radius: 9px;
+}
+
+:root:not(.theme-glass) .dt-navigation-row.is-active,
+:root:not(.theme-glass) .dt-overview-row.is-active,
+:root:not(.theme-glass) .dt-record-node-row.is-active,
+:root:not(.theme-glass) .dt-record-question.is-active {
+  background: var(--atelier-pill-bg);
+  box-shadow: var(--atelier-pill-shadow);
+  color: var(--foreground);
+}
+
+:root:not(.theme-glass) .dt-navigation-row.is-active > svg,
+:root:not(.theme-glass) .dt-overview-row.is-active > a > svg {
+  color: var(--primary);
+  opacity: 1;
+}
+
+:root:not(.theme-glass) .dt-new-conversation {
+  background: #26221d;
+  color: #fcfaf5;
+  border: 1px solid rgba(38, 34, 29, 0.14);
+  box-shadow:
+    0 4px 12px -4px rgba(38, 34, 29, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+:root:not(.theme-glass) .dt-new-conversation:hover {
+  background: #1a1714;
+  transform: translateY(-1px);
+  box-shadow: 0 7px 16px -4px rgba(38, 34, 29, 0.34);
+}
+:root.dark .dt-new-conversation {
+  background: #d97850;
+  color: #161412;
+  border-color: transparent;
+}
+:root.dark .dt-new-conversation:hover {
+  background: #e38660;
+}
+
+:root:not(.theme-glass) .dt-sidebar-settings {
+  background: var(--atelier-pill-bg);
+  border: 1px solid var(--atelier-sidebar-border);
+  box-shadow: var(--atelier-pill-shadow);
+}
+:root:not(.theme-glass) .dt-sidebar-settings:hover {
+  transform: translateY(-1px);
+  color: var(--primary);
+}
+
+/* --------------------------------------------------------------------------
+   3. Top Page Bar & Prominent Sitor Whiteboard CTA Pill
+   -------------------------------------------------------------------------- */
+:root:not(.theme-glass) .dt-page-bar {
+  min-height: 54px;
+  padding: 8px 18px 8px 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 62%, transparent);
+  background: color-mix(in srgb, var(--background) 78%, transparent);
+}
+
+:root:not(.theme-glass) .dt-crumb.is-feature {
+  background: var(--atelier-pill-bg);
+  box-shadow: var(--atelier-pill-shadow);
+  border-radius: 9px;
+  padding: 0 11px;
+}
+
+/* Signature Sitor Whiteboard Classroom trigger pill in Chat top bar */
+.dt-page-bar .dt-page-bar-actions .dt-sitor-board-cta,
+.dt-sitor-board-cta {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  height: 31px !important;
+  min-height: 31px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  font-size: 12.5px !important;
+  font-weight: 550 !important;
+  background: color-mix(in srgb, var(--primary) 13%, var(--card)) !important;
+  color: var(--primary) !important;
+  border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent) !important;
+  box-shadow: 0 1px 3px rgba(190, 89, 50, 0.1) !important;
+  transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease !important;
+}
+.dt-page-bar .dt-page-bar-actions .dt-sitor-board-cta:hover,
+.dt-sitor-board-cta:hover {
+  background: color-mix(in srgb, var(--primary) 19%, var(--card)) !important;
+  transform: translateY(-0.5px);
+  box-shadow: 0 3px 10px -2px rgba(190, 89, 50, 0.22) !important;
+}
+.dt-page-bar .dt-page-bar-actions .dt-sitor-board-cta[aria-pressed="true"],
+.dt-sitor-board-cta[aria-pressed="true"] {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  border-color: transparent !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Chat Welcome Hero, Tactile Composer & Mode Pills
+   -------------------------------------------------------------------------- */
+.dt-atelier-hero {
+  position: relative;
+}
+.dt-atelier-hero::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(560px, 85vw);
+  height: 220px;
+  transform: translate(-50%, -52%);
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--primary) 8%, transparent) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.dt-atelier-crest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: var(--atelier-pill-bg);
+  border: 1px solid var(--atelier-sheet-border);
+  box-shadow:
+    0 6px 18px -6px rgba(54, 42, 24, 0.14),
+    0 1px 2px rgba(54, 42, 24, 0.06);
+}
+
+:root:not(.theme-glass) .dt-composer-surface {
+  background: var(--card);
+  border-radius: 22px;
+  border-color: transparent;
+  box-shadow:
+    0 0 0 1px rgba(58, 48, 36, 0.1),
+    0 4px 12px -4px rgba(58, 44, 28, 0.07),
+    0 18px 40px -16px rgba(58, 44, 28, 0.13);
+}
+:root:not(.theme-glass) .dt-composer-surface:focus-within {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--primary) 42%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--primary) 9%, transparent),
+    0 18px 44px -16px rgba(58, 44, 28, 0.17);
+}
+:root.dark .dt-composer-surface {
+  background: #23201d;
+  box-shadow:
+    0 0 0 1px rgba(255, 245, 232, 0.1),
+    0 12px 32px -12px rgba(0, 0, 0, 0.55);
+}
+
+:root:not(.theme-glass) .dt-composer-tray {
+  background: color-mix(in srgb, var(--secondary) 78%, var(--background));
+  box-shadow: inset 0 0 0 1px rgba(58, 48, 36, 0.075);
+}
+
+:root:not(.theme-glass) .dt-starter-tab {
+  background: color-mix(in srgb, var(--card) 86%, transparent);
+  border: 1px solid rgba(58, 48, 36, 0.085);
+  box-shadow: 0 1px 2px rgba(54, 42, 24, 0.04);
+  height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
+  transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+:root:not(.theme-glass) .dt-starter-tab:hover {
+  background: var(--card);
+  border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+  color: var(--foreground);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px -4px rgba(54, 42, 24, 0.12);
+}
+:root:not(.theme-glass) .dt-starter-tab:hover > svg {
+  color: var(--primary);
+}
+
+/* --------------------------------------------------------------------------
+   5. Global Editorial Polish Across All 25 Learning & Workspace Modules
+   -------------------------------------------------------------------------- */
+:root:not(.theme-glass) .dt-panel {
+  background: color-mix(in srgb, var(--card) 72%, var(--secondary));
+  border: 1px solid rgba(58, 48, 36, 0.075);
+  box-shadow: 0 2px 10px -4px rgba(54, 42, 24, 0.05);
+  border-radius: 18px;
+}
+
+:root:not(.theme-glass) .dt-soft-card {
+  background: color-mix(in srgb, var(--card) 82%, var(--secondary));
+  border: 1px solid rgba(58, 48, 36, 0.075);
+  box-shadow: 0 1px 4px rgba(54, 42, 24, 0.04);
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+:root:not(.theme-glass) .dt-soft-card:hover {
+  background: var(--card);
+  box-shadow: 0 8px 22px -10px rgba(54, 42, 24, 0.13);
+  transform: translateY(-1px);
+}
+
+:root:not(.theme-glass) .dt-popover,
+:root:not(.theme-glass) .dt-tray-popover,
+:root:not(.theme-glass) .dt-palette,
+:root:not(.theme-glass) .dt-starter-card {
+  background: var(--popover);
+  border: 1px solid rgba(58, 48, 36, 0.1);
+}
+
+:root:not(.theme-glass) .dt-page-title {
+  font-family: var(--font-serif), "LXGW WenKai", "Songti SC", "Noto Serif SC", Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* Warm serif refinement for chat welcome & prose headings */
+:root:not(.theme-glass) .learning-text blockquote {
+  border-left-color: color-mix(in srgb, var(--primary) 55%, transparent);
+  background: color-mix(in srgb, var(--secondary) 55%, transparent);
+  border-radius: 0 10px 10px 0;
+  padding: 0.65rem 1rem;
+}
+
+:root:not(.theme-glass) .chat-preview-shell {
+  background: transparent;
+}

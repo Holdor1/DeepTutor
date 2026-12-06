@@ -30,6 +30,7 @@ import {
   Globe,
   MessagesSquare,
   NotebookPen,
+  Presentation,
   type LucideIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -68,6 +69,7 @@ interface ViewerLauncherProps {
   onOpenLocalFile: (file: File) => void;
   onOpenMarkdownNote: () => void;
   onOpenGeogebraBoard: () => void;
+  onOpenWhiteboard?: () => void;
   /** Open a side chat with whoever is picked (Dito from the tile itself). */
   onOpenSideChat: (responder: SideChatResponder) => void;
   /** There is a conversation for the side chat to be about yet. */
@@ -89,6 +91,7 @@ export default function ViewerLauncher({
   onOpenLocalFile,
   onOpenMarkdownNote,
   onOpenGeogebraBoard,
+  onOpenWhiteboard,
   onOpenSideChat,
   sideChatAboutConversation = true,
   sideChatAgents = [],
@@ -148,6 +151,14 @@ export default function ViewerLauncher({
             description={t("A blank board for drawing figures and graphing functions.")}
             onClick={onOpenGeogebraBoard}
           />
+          {onOpenWhiteboard ? (
+            <ToolTile
+              icon={Presentation}
+              label={t("Interactive blackboard")}
+              description={t("A hand-drawn board where your tutor sketches step by step.")}
+              onClick={onOpenWhiteboard}
+            />
+          ) : null}
         </div>
       </section>
 

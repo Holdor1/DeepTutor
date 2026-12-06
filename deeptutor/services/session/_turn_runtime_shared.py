@@ -289,7 +289,8 @@ def _stamp_content_offset(
         return
     anchors_layout = (
         bool(metadata.get("ask_user_resolved"))
-        or metadata.get("trace_kind") == "user_input"
+        or metadata.get("trace_kind")
+        in {"user_input", "whiteboard_beat", "whiteboard_checkpoint"}
         or payload_event.get("type") == StreamEventType.TOOL_CALL.value
     )
     if anchors_layout and "assistant_content_offset" not in metadata:
@@ -876,6 +877,9 @@ def _request_snapshot_metadata(
         ("workspace_id", "workspaceId"),
         ("mastery_session_mode", "masterySessionMode"),
         ("auto_route", "autoRoute"),
+        ("whiteboard_enabled", "whiteboardEnabled"),
+        ("whiteboard_voice_enabled", "whiteboardVoiceEnabled"),
+        ("whiteboard_selection", "whiteboardSelection"),
     ):
         if payload_key in payload:
             snapshot[snapshot_key] = payload[payload_key]

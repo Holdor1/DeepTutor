@@ -1,5 +1,5 @@
 {
-  "fingerprint": "bbc98fdb1a732a745f75806db20d999e915742e1577aab3a91db5301b97de6ff",
+  "fingerprint": "0fb58cc23af1ac85c678197c385a926bbb64281ef82865b4b482273442dfc984",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -5362,6 +5362,122 @@
       {
         "path": "/{visualizer_id}/assets/{asset_path:path}",
         "name": "get_visualizer_asset",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      }
+    ],
+    "deeptutor.api.routers.whiteboard:router": [
+      {
+        "path": "/checkpoint/evaluate",
+        "name": "evaluate_whiteboard_checkpoint",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/quick-ask",
+        "name": "quick_ask_whiteboard_region",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/reviews",
+        "name": "list_whiteboard_reviews",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/reviews",
+        "name": "save_whiteboard_review",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/reviews/{review_id}/grade",
+        "name": "grade_whiteboard_review",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/reviews/{review_id}",
+        "name": "delete_whiteboard_review",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/sessions/{session_id}",
+        "name": "get_session_whiteboard",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/boards/{board_id}/steps",
+        "name": "list_whiteboard_steps",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/boards/{board_id}/revert",
+        "name": "revert_whiteboard",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/boards/{board_id}/student-strokes",
+        "name": "save_student_strokes",
+        "kind": "http",
+        "methods": [
+          "PUT"
+        ]
+      }
+    ],
+    "deeptutor.api.routers.codebase:router": [
+      {
+        "path": "/projects",
+        "name": "list_mounted_projects",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/projects",
+        "name": "mount_project",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/projects/{project_id}",
+        "name": "unmount_project",
+        "kind": "http",
+        "methods": [
+          "DELETE"
+        ]
+      },
+      {
+        "path": "/projects/{project_id}/tree",
+        "name": "project_tree",
         "kind": "http",
         "methods": [
           "GET"

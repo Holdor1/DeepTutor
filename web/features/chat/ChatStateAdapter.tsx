@@ -43,6 +43,11 @@ import {
 } from "@/features/chat/model/protocol";
 import { UnifiedTurnClient } from "@/features/chat/transport/UnifiedTurnClient";
 import { buildStartTurnInput } from "@/features/chat/controllers/buildStartTurnInput";
+import type {
+  WhiteboardInterruptPoint,
+  WhiteboardSelection,
+} from "@/contracts/generated/turn-protocol";
+import { forwardWhiteboardEvent } from "@/features/whiteboard/transport/event-bridge";
 import { notifySessionsChanged } from "@/lib/session-events";
 import {
   getSession,
@@ -2293,6 +2298,7 @@ export function ChatStateAdapterProvider({
       // DOM event so the reader pane can listen without the chat knowing it
       // exists — the same pattern the visualize prompt bridge uses.
       forwardReaderAction(event);
+      forwardWhiteboardEvent(effectiveKey, event);
       if (event.type === "session") {
         const sessionId =
           (event.metadata as { session_id?: string } | undefined)?.session_id ||
@@ -3393,6 +3399,9 @@ export function ChatStateAdapterProvider({
         partner_discussion_group_id: partnerDiscussionGroupId,
         answer_by: answerBy,
         auto_route: autoRoute,
+        whiteboard_enabled: whiteboardEnabled,
+        whiteboard_selection: whiteboardSelection,
+        whiteboard_interrupted_at: whiteboardInterruptedAt,
         ...finalTurnConfig
       } = effectiveConfig ?? {};
       const persistUserMessage =
@@ -3451,6 +3460,16 @@ export function ChatStateAdapterProvider({
             ? subagentConsultBudget
             : null,
         autoRoute: typeof autoRoute === "boolean" ? autoRoute : null,
+        whiteboardEnabled:
+          typeof whiteboardEnabled === "boolean" ? whiteboardEnabled : undefined,
+        whiteboardSelection:
+          whiteboardSelection && typeof whiteboardSelection === "object"
+            ? (whiteboardSelection as WhiteboardSelection)
+            : null,
+        whiteboardInterruptedAt:
+          whiteboardInterruptedAt && typeof whiteboardInterruptedAt === "object"
+            ? (whiteboardInterruptedAt as WhiteboardInterruptPoint)
+            : null,
         capabilityOnce,
         attachments: effectiveAttachments,
         language: effectiveLanguage,

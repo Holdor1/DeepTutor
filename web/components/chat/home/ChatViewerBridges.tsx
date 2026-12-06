@@ -5,8 +5,9 @@ import { useEffect } from "react";
 import type { SessionViewerPanelHandle } from "@/components/chat/home/SessionViewerPanel";
 import { useGeogebraTabOpener } from "@/context/GeogebraTabContext";
 import { useQuizFollowupController } from "@/context/QuizFollowupContext";
+import { useWhiteboardTabOpener } from "@/context/WhiteboardTabContext";
 
-/** Connect in-message Quiz/GeoGebra actions to a surface's shared viewer. */
+/** Connect in-message Quiz/GeoGebra/Blackboard actions to a surface's shared viewer. */
 export function ChatViewerBridges({
   viewerPanelRef,
 }: {
@@ -14,6 +15,7 @@ export function ChatViewerBridges({
 }) {
   const quiz = useQuizFollowupController();
   const geogebra = useGeogebraTabOpener();
+  const whiteboard = useWhiteboardTabOpener();
 
   useEffect(() => {
     quiz.setOpenTabHandler((context) => {
@@ -29,6 +31,14 @@ export function ChatViewerBridges({
     });
     return () => geogebra.setOpenHandler(null);
   }, [geogebra, viewerPanelRef]);
+
+  useEffect(() => {
+    if (!whiteboard) return;
+    whiteboard.setOpenHandler((payload, options) => {
+      viewerPanelRef.current?.openWhiteboardTab(payload, options);
+    });
+    return () => whiteboard.setOpenHandler(null);
+  }, [whiteboard, viewerPanelRef]);
 
   return null;
 }

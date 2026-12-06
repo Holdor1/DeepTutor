@@ -11850,6 +11850,86 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly "/api/whiteboard/boards/{board_id}/revert": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    /**
+     * Revert Whiteboard
+     * @description Revert a blackboard cleanly to an earlier revision.
+     */
+    readonly post: operations["revert_whiteboard_api_whiteboard_boards__board_id__revert_post"];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/whiteboard/boards/{board_id}/steps": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /**
+     * List Whiteboard Steps
+     * @description List incremental beat steps after *from_rev* for timeline replay or reconnect.
+     */
+    readonly get: operations["list_whiteboard_steps_api_whiteboard_boards__board_id__steps_get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/whiteboard/boards/{board_id}/student-strokes": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    /**
+     * Save Student Strokes
+     * @description Persist learner freehand chalk/pen annotations independently of AI beats.
+     */
+    readonly put: operations["save_student_strokes_api_whiteboard_boards__board_id__student_strokes_put"];
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly "/api/whiteboard/sessions/{session_id}": {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    /**
+     * Get Session Whiteboard
+     * @description Return the active blackboard state, checkpoints, and strokes for a session.
+     */
+    readonly get: operations["get_session_whiteboard_api_whiteboard_sessions__session_id__get"];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly "/files/attachments/{session_id}/{attachment_id}/{filename}": {
     readonly parameters: {
       readonly query?: never;
@@ -17320,6 +17400,11 @@ export interface components {
       /** Expected Revision */
       readonly expected_revision?: number | null;
     };
+    /** RevertBoardRequest */
+    readonly RevertBoardRequest: {
+      /** Revision */
+      readonly revision: number;
+    };
     /** ReviewCardRequest */
     readonly ReviewCardRequest: {
       /** Card Id */
@@ -17500,6 +17585,11 @@ export interface components {
       readonly worker_count: number;
       /** Worker Id */
       readonly worker_id: string;
+    };
+    /** SaveStudentStrokesRequest */
+    readonly SaveStudentStrokesRequest: {
+      /** Strokes */
+      readonly strokes?: readonly components["schemas"]["StudentStrokeItem"][];
     };
     /**
      * ServerPayload
@@ -17815,6 +17905,25 @@ export interface components {
        * @default #2563eb
        */
       readonly todo: string;
+    };
+    /** StudentStrokeItem */
+    readonly StudentStrokeItem: {
+      /**
+       * Color
+       * @default #f472b6
+       */
+      readonly color: string;
+      /** Created At */
+      readonly created_at?: number | null;
+      /** Points */
+      readonly points?: readonly (readonly [number, number])[];
+      /** Stroke Id */
+      readonly stroke_id?: string | null;
+      /**
+       * Width
+       * @default 2.5
+       */
+      readonly width: number;
     };
     /** SubagentMessageRequest */
     readonly SubagentMessageRequest: {
@@ -18500,6 +18609,22 @@ export interface components {
        * @default null
        */
       readonly tools: readonly string[] | null;
+      /**
+       * Whiteboard Enabled
+       * @default null
+       */
+      readonly whiteboard_enabled: boolean | null;
+      /** @default null */
+      readonly whiteboard_interrupted_at:
+        components["schemas"]["WhiteboardInterruptPoint"] | null;
+      /** @default null */
+      readonly whiteboard_selection:
+        components["schemas"]["WhiteboardSelection"] | null;
+      /**
+       * Whiteboard Voice Enabled
+       * @default null
+       */
+      readonly whiteboard_voice_enabled: boolean | null;
       /**
        * Workspace Id
        * @default null
@@ -19351,10 +19476,53 @@ export interface components {
       /** State */
       readonly state: string;
     };
+    /** WhiteboardInterruptPoint */
+    readonly WhiteboardInterruptPoint: {
+      /** Beat Id */
+      readonly beat_id: string;
+      /** Board Id */
+      readonly board_id: string;
+      /**
+       * Elapsed Ms
+       * @default 0
+       */
+      readonly elapsed_ms: number;
+      /** Revision */
+      readonly revision: number;
+    };
     /** WhiteboardPinRequest */
     readonly WhiteboardPinRequest: {
       /** Event Id */
       readonly event_id: string;
+    };
+    /** WhiteboardSelection */
+    readonly WhiteboardSelection: {
+      /**
+       * Beat Id
+       * @default null
+       */
+      readonly beat_id: string | null;
+      /** Board Id */
+      readonly board_id: string;
+      /**
+       * Crop Attachment Id
+       * @default null
+       */
+      readonly crop_attachment_id: string | null;
+      /** Element Ids */
+      readonly element_ids?: readonly string[];
+      /**
+       * Region Norm
+       * @default null
+       */
+      readonly region_norm: readonly number[] | null;
+      /** Revision */
+      readonly revision: number;
+      /**
+       * User Sketch Note
+       * @default null
+       */
+      readonly user_sketch_note: string | null;
     };
     /** WorkspaceCreateRequest */
     readonly WorkspaceCreateRequest: {
@@ -19937,6 +20105,8 @@ export type SchemaResolveRequest = components["schemas"]["ResolveRequest"];
 export type SchemaRestoreBody = components["schemas"]["RestoreBody"];
 export type SchemaResumeBookRequest =
   components["schemas"]["ResumeBookRequest"];
+export type SchemaRevertBoardRequest =
+  components["schemas"]["RevertBoardRequest"];
 export type SchemaReviewCardRequest =
   components["schemas"]["ReviewCardRequest"];
 export type SchemaReviewDay = components["schemas"]["ReviewDay"];
@@ -19952,6 +20122,8 @@ export type SchemaRoundSummaryRequest =
   components["schemas"]["RoundSummaryRequest"];
 export type SchemaRunStartRequest = components["schemas"]["RunStartRequest"];
 export type SchemaRuntimeStatus = components["schemas"]["RuntimeStatus"];
+export type SchemaSaveStudentStrokesRequest =
+  components["schemas"]["SaveStudentStrokesRequest"];
 export type SchemaServerPayload = components["schemas"]["ServerPayload"];
 export type SchemaServicePreviewPayload =
   components["schemas"]["ServicePreviewPayload"];
@@ -19999,6 +20171,8 @@ export type SchemaSoulTemplateUpdateRequest =
 export type SchemaSoulUpdateBody = components["schemas"]["SoulUpdateBody"];
 export type SchemaStarterPrompt = components["schemas"]["StarterPrompt"];
 export type SchemaStatusColors = components["schemas"]["StatusColors"];
+export type SchemaStudentStrokeItem =
+  components["schemas"]["StudentStrokeItem"];
 export type SchemaSubagentMessageRequest =
   components["schemas"]["SubagentMessageRequest"];
 export type SchemaSubagentSettingsPayload =
@@ -20104,8 +20278,12 @@ export type SchemaWebSourceScheduleUpdate =
   components["schemas"]["WebSourceScheduleUpdate"];
 export type SchemaWebSourceSyncJobInfo =
   components["schemas"]["WebSourceSyncJobInfo"];
+export type SchemaWhiteboardInterruptPoint =
+  components["schemas"]["WhiteboardInterruptPoint"];
 export type SchemaWhiteboardPinRequest =
   components["schemas"]["WhiteboardPinRequest"];
+export type SchemaWhiteboardSelection =
+  components["schemas"]["WhiteboardSelection"];
 export type SchemaWorkspaceCreateRequest =
   components["schemas"]["WorkspaceCreateRequest"];
 export type SchemaWorkspaceMaterialRequest =
@@ -46762,6 +46940,164 @@ export interface operations {
         };
         content: {
           readonly "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly revert_whiteboard_api_whiteboard_boards__board_id__revert_post: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly board_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["RevertBoardRequest"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": {
+            readonly [key: string]: unknown;
+          };
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly list_whiteboard_steps_api_whiteboard_boards__board_id__steps_get: {
+    readonly parameters: {
+      readonly query?: {
+        readonly from_rev?: number;
+      };
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly board_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": {
+            readonly [key: string]: unknown;
+          };
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly save_student_strokes_api_whiteboard_boards__board_id__student_strokes_put: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly board_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly "application/json": components["schemas"]["SaveStudentStrokesRequest"];
+      };
+    };
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": {
+            readonly [key: string]: unknown;
+          };
+        };
+      };
+      /** @description Validation Error */
+      readonly 422: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  readonly get_session_whiteboard_api_whiteboard_sessions__session_id__get: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: {
+        readonly Authorization?: string | null;
+      };
+      readonly path: {
+        readonly session_id: string;
+      };
+      readonly cookie?: {
+        readonly dt_token?: string | null;
+      };
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description Successful Response */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly "application/json": {
+            readonly [key: string]: unknown;
+          };
         };
       };
       /** @description Validation Error */

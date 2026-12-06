@@ -1091,6 +1091,10 @@ class TurnExecutor:
                     # string, like every other turn-kind flag here, means
                     # "not active" rather than absent.
                     "create_target": payload.get("create_target") or "",
+                    "whiteboard_enabled": payload.get("whiteboard_enabled"),
+                    "whiteboard_voice_enabled": payload.get("whiteboard_voice_enabled"),
+                    "whiteboard_selection": payload.get("whiteboard_selection"),
+                    "whiteboard_interrupted_at": payload.get("whiteboard_interrupted_at"),
                     "reading_material_id": _reading_material_id(payload.get("reading_material_id")),
                     "reading_material_revision": _reading_material_revision(
                         payload.get("reading_material_revision")

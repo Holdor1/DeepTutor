@@ -2226,7 +2226,7 @@ async def fetch_models_from_provider(payload: FetchModelsPayload):
     binding = (payload.binding or "").strip().lower() or "openai"
     canonical = canonical_provider_name(binding)
     is_copilot = canonical == "github_copilot"
-    if not base_url and canonical not in {"codebuddy", "claude_code"} and not is_copilot:
+    if not base_url and canonical not in {"codebuddy", "claude_code", "antigravity"} and not is_copilot:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="base_url is required for this provider.",
@@ -2253,6 +2253,14 @@ async def fetch_models_from_provider(payload: FetchModelsPayload):
         )
 
         models, source = await fetch_claude_code_catalog_with_source()
+        return {"models": models, "source": source}
+
+    if canonical == "antigravity":
+        from deeptutor.services.llm.provider_core.antigravity_cli_provider import (
+            fetch_antigravity_catalog_with_source,
+        )
+
+        models, source = await fetch_antigravity_catalog_with_source()
         return {"models": models, "source": source}
 
     if canonical == "codebuddy":

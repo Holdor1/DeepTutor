@@ -94,6 +94,9 @@ _REPLAY_SNAPSHOT_FIELDS: dict[str, str] = {
     "partner_discussion_group_id": "partnerDiscussionGroupId",
     "answer_by": "answerBy",
     "auto_route": "autoRoute",
+    "whiteboard_enabled": "whiteboardEnabled",
+    "whiteboard_voice_enabled": "whiteboardVoiceEnabled",
+    "whiteboard_selection": "whiteboardSelection",
 }
 
 
@@ -538,6 +541,35 @@ class TurnRequestPreparer:
         )
         selected_mcp = list((payload.get("mcp") if mcp_explicit else preferences.get("mcp")) or [])
         payload = {**payload, "skills": selected_skills, "mcp": selected_mcp}
+        whiteboard_enabled_explicit = (
+            "whiteboard_enabled" in payload and payload.get("whiteboard_enabled") is not None
+        )
+        whiteboard_voice_explicit = (
+            "whiteboard_voice_enabled" in payload
+            and payload.get("whiteboard_voice_enabled") is not None
+        )
+        resolved_wb_enabled = (
+            _coerce_bool(payload.get("whiteboard_enabled"), False)
+            if whiteboard_enabled_explicit
+            else (
+                _coerce_bool(preferences.get("whiteboard_enabled"), False)
+                if "whiteboard_enabled" in preferences
+                else None
+            )
+        )
+        resolved_wb_voice = (
+            _coerce_bool(payload.get("whiteboard_voice_enabled"), True)
+            if whiteboard_voice_explicit
+            else (
+                _coerce_bool(preferences.get("whiteboard_voice_enabled"), True)
+                if "whiteboard_voice_enabled" in preferences
+                else None
+            )
+        )
+        if resolved_wb_enabled is not None:
+            payload = {**payload, "whiteboard_enabled": resolved_wb_enabled}
+        if resolved_wb_voice is not None:
+            payload = {**payload, "whiteboard_voice_enabled": resolved_wb_voice}
         raw_llm_selection = payload.get("llm_selection")
         if raw_llm_selection is None:
             raw_llm_selection = preferences.get("llm_selection")
@@ -780,6 +812,10 @@ class TurnRequestPreparer:
             preference_update["skills"] = selected_skills
         if mcp_explicit:
             preference_update["mcp"] = selected_mcp
+        if whiteboard_enabled_explicit and resolved_wb_enabled is not None:
+            preference_update["whiteboard_enabled"] = resolved_wb_enabled
+        if whiteboard_voice_explicit and resolved_wb_voice is not None:
+            preference_update["whiteboard_voice_enabled"] = resolved_wb_voice
         from .resource_reuse import apply_resource_reuse
 
         apply_resource_reuse(preference_update, resource_reuse, persistent_kbs)

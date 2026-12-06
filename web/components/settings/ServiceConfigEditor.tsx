@@ -87,7 +87,7 @@ const API_FORMAT_HINTS: Record<string, string> = {
 const LLM_SHAPED = new Set<ServiceName>(["llm", "task"]);
 // LLM bindings that list their models from a local CLI login: no base URL,
 // no API key, and the model list comes from "Sync models".
-const CLI_LOGIN_BINDINGS = new Set(["codebuddy", "claude_code"]);
+const CLI_LOGIN_BINDINGS = new Set(["codebuddy", "claude_code", "antigravity"]);
 
 const SERVICE_LABEL: Record<ServiceName, string> = {
   llm: "LLM",

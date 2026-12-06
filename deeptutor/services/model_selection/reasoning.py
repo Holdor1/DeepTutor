@@ -59,8 +59,10 @@ def supported_reasoning_efforts(
         return binary_choices
     name = model.lower()
     levels: list[str] = []
-    if provider == "gemini" or "gemini" in name:
-        if "gemini-3.8" in name:
+    if provider in {"gemini", "antigravity"} or "gemini" in name:
+        if "gemini-4" in name:
+            levels = ["low", "medium", "high", "xhigh", "max"]
+        elif "gemini-3.8" in name:
             # Accepts "none" but rejects "minimal" (#2702).
             levels = ["none", "low", "medium", "high"]
         elif "gemini-3" in name or "gemini-2.5-pro" in name:
