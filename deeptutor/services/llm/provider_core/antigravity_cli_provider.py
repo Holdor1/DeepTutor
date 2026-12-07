@@ -491,7 +491,10 @@ class AntigravityCLIProvider(LLMProvider):
                         ndjson_line = (
                             json.dumps(
                                 {
+                                    # agy >= 1.5 keys stream input on "event";
+                                    # "type" is kept for older builds.
                                     "type": "user",
+                                    "event": "user",
                                     "message": {"role": "user", "content": prompt},
                                 },
                                 ensure_ascii=False,
