@@ -22,6 +22,7 @@ import { UI_LAYOUTS, writeStoredUiLayout, type UiLayout } from "@/lib/ui-layout"
 const UI_LAYOUT_LABELS: Record<UiLayout, string> = {
   classic: "Classic",
   modern: "Modern",
+  study: "书房 (Study)",
 };
 
 function LanguageSelect({

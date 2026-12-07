@@ -11,6 +11,8 @@ import type { UiLayoutTokens } from "./types";
 const UI_LAYOUT_TOKENS: Record<UiLayout, UiLayoutTokens> = {
   classic: classicTokens,
   modern: modernTokens,
+  // Study keeps modern's pages, and so their copy.
+  study: modernTokens,
 };
 
 /** Translated copy for a label the two UIs name differently. */

@@ -517,7 +517,7 @@ export default memo(function ChatComposer({
   const capabilities = customizable ? allCapabilities.filter(cap => !pageCustomization.chat.hidden_modes.includes(cap.value)) : allCapabilities;
   // The modern layout picks the mode in the tray and writes it at the start
   // of the message; the classic one keeps its chip in the toolbar.
-  const modeInTray = useUiLayout() === "modern" && showCapabilityChip;
+  const modeInTray = useUiLayout() !== "classic" && showCapabilityChip;
   const canSelectPartner = Boolean(onSelectPartner || onAnswerByChange);
   const canSelectGroup = Boolean(onSelectPartnerGroup);
   const {

@@ -2,6 +2,7 @@ import {
   DEFAULT_UI_LAYOUT,
   UI_LAYOUT_ATTRIBUTE,
   UI_LAYOUT_STORAGE_KEY,
+  uiLayoutCssVariant,
 } from "@/lib/ui-layout";
 
 /**
@@ -14,6 +15,7 @@ import {
  * hydration.
  */
 export default function ThemeScript() {
+  const defaultCssVariant = uiLayoutCssVariant(DEFAULT_UI_LAYOUT);
   const themeScript = `
     (function() {
       try {
@@ -46,10 +48,10 @@ export default function ThemeScript() {
         const layout = localStorage.getItem('${UI_LAYOUT_STORAGE_KEY}');
         document.documentElement.setAttribute(
           '${UI_LAYOUT_ATTRIBUTE}',
-          layout === 'classic' || layout === 'modern' ? layout : '${DEFAULT_UI_LAYOUT}',
+          layout === 'classic' || layout === 'modern' ? layout : layout === 'study' ? 'modern' : '${defaultCssVariant}',
         );
       } catch (e) {
-        document.documentElement.setAttribute('${UI_LAYOUT_ATTRIBUTE}', '${DEFAULT_UI_LAYOUT}');
+        document.documentElement.setAttribute('${UI_LAYOUT_ATTRIBUTE}', '${defaultCssVariant}');
       }
       // Paint the Windows desktop frame before hydration and keep its marker
       // on the document root across navigations.

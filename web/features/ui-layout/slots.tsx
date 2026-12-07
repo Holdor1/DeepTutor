@@ -4,11 +4,13 @@ import { useUiLayout } from "@/hooks/useUiLayout";
 import type { UiLayout } from "@/lib/ui-layout";
 import { classicSlots } from "./classic";
 import { modernSlots } from "./modern";
+import { studySlots } from "./study";
 import type { SidebarShellProps, UiLayoutSlots } from "./types";
 
 const UI_LAYOUT_SLOTS: Record<UiLayout, UiLayoutSlots> = {
   classic: classicSlots,
   modern: modernSlots,
+  study: studySlots,
 };
 
 function useSlots(): UiLayoutSlots {
