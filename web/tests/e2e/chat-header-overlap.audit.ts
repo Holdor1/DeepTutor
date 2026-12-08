@@ -152,7 +152,7 @@ test.describe('chat title header overlap', () => {
     })
   }
 
-  test('keeps the title bounded at mobile widths and in the Classic layout', async ({ page }) => {
+  test('keeps the title bounded at mobile widths', async ({ page }) => {
     const writes = await mockChat(page, THAI_TITLE)
     await page.setViewportSize({ width: 320, height: 800 })
     await page.goto(`/chat/${SESSION_ID}`, { waitUntil: 'domcontentloaded' })
@@ -164,19 +164,6 @@ test.describe('chat title header overlap', () => {
         fullPage: true,
       })
     }
-    await page.evaluate(() => {
-      sessionStorage.setItem('chat-header-audit-layout', 'classic')
-      localStorage.setItem('deeptutor.ui-layout', 'classic')
-      document.documentElement.setAttribute('data-ui-layout', 'classic')
-    })
-    await page.reload({ waitUntil: 'domcontentloaded' })
-    await page.setViewportSize({ width: 320, height: 800 })
-    await expectTitleBeforeActions(page)
-    await page.screenshot({
-      path: test.info().outputPath(`${EVIDENCE_PHASE}-classic-320.png`),
-      fullPage: true,
-    })
-
     const titleButton = page.locator('.dt-chat-title')
     await titleButton.focus()
     await page.keyboard.press('Enter')

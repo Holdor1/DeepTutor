@@ -20,7 +20,6 @@ import { useUiLayout } from "@/hooks/useUiLayout";
 import { UI_LAYOUTS, writeStoredUiLayout, type UiLayout } from "@/lib/ui-layout";
 
 const UI_LAYOUT_LABELS: Record<UiLayout, string> = {
-  classic: "Classic",
   modern: "Modern",
   study: "书房 (Study)",
 };
@@ -120,9 +119,6 @@ export default function SettingsOverview() {
       <SettingSection title={t("Layout")}>
         <SettingRow
           title={t("Interface layout")}
-          description={t(
-            "Classic keeps the familiar navigation; Modern is the redesigned interface.",
-          )}
           control={
             <select
               aria-label={t("Interface layout")}

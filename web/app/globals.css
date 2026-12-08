@@ -15,7 +15,7 @@
 
 .dt-page-title {
   font-size: 27px;
-  /* A UI layout token: see features/ui-layout/{classic,modern}. */
+  /* A UI layout token: see features/ui-layout/modern. */
   font-family: var(--dt-page-title-font, theme("fontFamily.sans"));
 }
 

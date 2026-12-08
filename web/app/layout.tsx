@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Lora } from "next/font/google";
 import "./globals.css";
-import "@/features/ui-layout/classic/classic.css";
 import "@/features/ui-layout/modern/modern.css";
 import "./sitor-atelier.css";
 import "@/features/ui-layout/study/study.css";

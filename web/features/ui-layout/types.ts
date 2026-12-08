@@ -1,7 +1,35 @@
-import type { ComponentType } from "react";
-import type { SidebarShellProps } from "./classic/ClassicSidebarShell";
+import type { ComponentType, ReactNode } from "react";
+import type { MasteryTopicLabel } from "@/lib/learning-api";
+import type { ReadingCollectionLabel } from "@/lib/reading-workspace-api";
+import type { SessionOrganizationPatch, SessionSummary } from "@/lib/session-api";
 
-export type { SidebarShellProps };
+export interface SidebarShellProps {
+  sessions?: SessionSummary[];
+  activeSessionId?: string | null;
+  /** Conversations the caller is streaming right now; they sort to the top. */
+  liveSessionIds?: ReadonlySet<string>;
+  loadingSessions?: boolean;
+  showSessions?: boolean;
+  /** Clicking the Chat nav item resets to a fresh session via this handler. */
+  onNewChat?: () => void;
+  onSelectSession?: (sessionId: string) => void | Promise<void>;
+  onRenameSession?: (sessionId: string, title: string) => void | Promise<void>;
+  onDeleteSession?: (sessionId: string) => void | Promise<void>;
+  /** Topic labels for grouping mastery study conversations under their path. */
+  masteryTopics?: MasteryTopicLabel[];
+  /** Collection labels for grouping reading conversations under their shelf. */
+  readingCollections?: ReadingCollectionLabel[];
+  onOrganizeSession?: (
+    sessionId: string,
+    patch: SessionOrganizationPatch,
+  ) => void | Promise<void>;
+  /**
+   * Footer content rendered below the nav. Pass a render function to receive
+   * the current ``collapsed`` state so footer items (e.g. Admin / Sign out) can
+   * switch to their icon-only variant when the rail is collapsed.
+   */
+  footerSlot?: ReactNode | ((collapsed: boolean) => ReactNode);
+}
 
 /*
  * Everything that differs between the two product UIs, in three layers:

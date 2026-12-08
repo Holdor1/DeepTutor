@@ -6,12 +6,11 @@ import { applyExtensionPayload } from '@/lib/settings-extensions'
 import { UI_LAYOUT_STORAGE_KEY, writeStoredUiLayout } from '@/lib/ui-layout'
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
-vi.mock('@/features/ui-layout/classic/ClassicSidebarShell', () => ({ ClassicSidebarShell: () => <nav>classic sidebar</nav> }))
 vi.mock('@/components/sidebar/SidebarShell', () => ({ SidebarShell: () => <nav>modern sidebar</nav> }))
+vi.mock('@/features/ui-layout/study/StudySidebarShell', () => ({ StudySidebarShell: () => <nav>study sidebar</nav> }))
 
 beforeEach(() => {
   localStorage.clear()
-  document.documentElement.removeAttribute('data-ui-layout')
 })
 
 function Labels() {
@@ -24,23 +23,26 @@ function Labels() {
   )
 }
 
-it('renders the modern UI by default and switches slots and tokens together', () => {
+it('renders the modern UI by default and swaps only the sidebar for study', () => {
   render(<><LayoutSidebarShell /><Labels /></>)
   expect(screen.getByText('modern sidebar')).toBeInTheDocument()
   expect(screen.getByText('navigation.resources / Auto / Deep Solve')).toBeInTheDocument()
 
-  act(() => writeStoredUiLayout('classic'))
+  act(() => writeStoredUiLayout('study'))
 
-  expect(screen.getByText('classic sidebar')).toBeInTheDocument()
+  expect(screen.getByText('study sidebar')).toBeInTheDocument()
   expect(screen.queryByText('modern sidebar')).not.toBeInTheDocument()
-  expect(screen.getByText('Learning Space / Chat / Deep Solve')).toBeInTheDocument()
-  expect(document.documentElement).toHaveAttribute('data-ui-layout', 'classic')
+  // Study keeps modern's pages, and so their copy.
+  expect(screen.getByText('navigation.resources / Auto / Deep Solve')).toBeInTheDocument()
 })
 
 it('applies a drafted layout with no endpoint and rejects unknown values', async () => {
-  await applyExtensionPayload('ui-layout', 'classic')
-  expect(localStorage.getItem(UI_LAYOUT_STORAGE_KEY)).toBe('classic')
+  await applyExtensionPayload('ui-layout', 'study')
+  expect(localStorage.getItem(UI_LAYOUT_STORAGE_KEY)).toBe('study')
 
-  await expect(applyExtensionPayload('ui-layout', 'retro')).rejects.toThrow('Invalid UI layout')
-  expect(localStorage.getItem(UI_LAYOUT_STORAGE_KEY)).toBe('classic')
+  // `classic` was a layout once; a stored or drafted value must not revive it.
+  for (const unknown of ['retro', 'classic']) {
+    await expect(applyExtensionPayload('ui-layout', unknown)).rejects.toThrow('Invalid UI layout')
+  }
+  expect(localStorage.getItem(UI_LAYOUT_STORAGE_KEY)).toBe('study')
 })

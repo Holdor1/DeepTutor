@@ -1,7 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { StudySidebarShell } from '@/features/ui-layout/study/StudySidebarShell'
-import { applyUiLayoutToDocument } from '@/lib/ui-layout'
 import type { SessionSummary } from '@/lib/session-api'
 
 const route = vi.hoisted(() => ({ pathname: '/learning' }))
@@ -71,9 +70,4 @@ it('shrinks to a rail while a lesson is open', () => {
   expect(container.querySelector('aside')).toHaveClass('is-rail')
   expect(screen.getByRole('link', { name: '课程' })).toHaveAttribute('aria-current', 'page')
   expect(screen.queryByText('最近学习')).not.toBeInTheDocument()
-})
-
-it('paints modern page styling under the study shell', () => {
-  applyUiLayoutToDocument('study')
-  expect(document.documentElement).toHaveAttribute('data-ui-layout', 'modern')
 })

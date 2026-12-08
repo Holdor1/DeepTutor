@@ -5,17 +5,14 @@ import {
   DEFAULT_UI_LAYOUT,
   UI_LAYOUT_EVENT,
   UI_LAYOUT_STORAGE_KEY,
-  applyUiLayoutToDocument,
   readStoredUiLayout,
   type UiLayout,
 } from "@/lib/ui-layout";
 
 function subscribe(onChange: () => void): () => void {
+  // Another tab switched.
   const onStorage = (event: StorageEvent) => {
-    if (event.key !== UI_LAYOUT_STORAGE_KEY) return;
-    // Another tab switched; keep this tab's <html> tokens in step.
-    applyUiLayoutToDocument(readStoredUiLayout());
-    onChange();
+    if (event.key === UI_LAYOUT_STORAGE_KEY) onChange();
   };
   window.addEventListener(UI_LAYOUT_EVENT, onChange);
   window.addEventListener("storage", onStorage);
