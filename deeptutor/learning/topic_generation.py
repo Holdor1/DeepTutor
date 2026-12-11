@@ -31,6 +31,9 @@ DEFAULT_MODULE_LIMIT = 8
 #: The ceiling, however much material there is. Past this a route stops being
 #: a route and becomes a table of contents.
 MAX_MODULE_LIMIT = 20
+#: What a saved route may hold. A course built from a book follows the book
+#: chapter by chapter, which a generated route never does.
+MAX_STORED_MODULES = 400
 #: Waypoints one region may hold. A strict caller that exceeds it is told.
 _MAX_OBJECTIVES_PER_MODULE = 7
 #: Documents named per knowledge base when handing the model its inventory.
@@ -335,7 +338,7 @@ def materialize_modules(
     An existing region may retain its stored waypoint count when that exceeds
     the generation limit. This edit budget does not apply to new regions.
     """
-    cap = max(1, min(int(module_limit or DEFAULT_MODULE_LIMIT), MAX_MODULE_LIMIT))
+    cap = max(1, min(int(module_limit or DEFAULT_MODULE_LIMIT), MAX_STORED_MODULES))
     if strict and len(raw_modules) > cap:
         raise TopicGenerationError(
             f"A route may have at most {cap} regions; this one has {len(raw_modules)}"

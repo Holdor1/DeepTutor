@@ -36,7 +36,7 @@ from deeptutor.learning.objective_relations import (
 )
 from deeptutor.learning.service import LearningService
 from deeptutor.learning.storage import LearningStore
-from deeptutor.learning.topic_generation import MAX_MODULE_LIMIT
+from deeptutor.learning.topic_generation import MAX_STORED_MODULES as MAX_MODULE_LIMIT
 from deeptutor.services.settings.interface_settings import get_response_language
 from deeptutor.services.workspace.knowledge import knowledge_base_ref_available
 from deeptutor.utils.json_parser import parse_json_response
