@@ -1,5 +1,7 @@
 import type { ComponentType, ReactNode } from "react";
-import type { MasteryTopicLabel } from "@/lib/learning-api";
+import type { MessageItem } from "@/features/chat/ChatStateAdapter";
+import type { MasteryTopic, MasteryTopicLabel } from "@/lib/learning-api";
+import type { MasteryMode } from "@/lib/mastery-mode";
 import type { ReadingCollectionLabel } from "@/lib/reading-workspace-api";
 import type { SessionOrganizationPatch, SessionSummary } from "@/lib/session-api";
 
@@ -31,6 +33,33 @@ export interface SidebarShellProps {
   footerSlot?: ReactNode | ((collapsed: boolean) => ReactNode);
 }
 
+/** What the study screen hands every slot it renders around the conversation. */
+export interface StudyLessonProps {
+  topic: MasteryTopic;
+  /** The knowledge point the path says comes next. */
+  pointId: string;
+  pointName: string;
+  mode: MasteryMode;
+  messages: MessageItem[];
+  isStreaming: boolean;
+  /** Sends a message for the learner; false when a turn cannot start now. */
+  onSend: (text: string) => boolean;
+}
+
+export interface StudyOutlineProps {
+  topic: MasteryTopic;
+  /** The waypoint the path says comes next — highlighted, never a link. */
+  currentPointId: string;
+  /** Knowledge point that just cleared its gate, for the arrival animation. */
+  justMasteredId?: string | null;
+  collapsed: boolean;
+  onToggleCollapsed: () => void;
+  /** The conversation, for a variant that reads where the tutor actually is. */
+  messages: MessageItem[];
+  /** Sends a message for the learner; false when a turn cannot start now. */
+  onSend: (text: string) => boolean;
+}
+
 /*
  * Everything that differs between the two product UIs, in three layers:
  *
@@ -51,6 +80,14 @@ export interface UiLayoutSlots {
   LearningHome: ComponentType;
   /** Location bar above section index pages, or none. */
   PageBar: ComponentType | null;
+  /** The outline rail beside a study conversation. */
+  StudyOutline: ComponentType<StudyOutlineProps>;
+  /** A fixed strip above the study transcript, or none. */
+  StudyLessonHead: ComponentType<StudyLessonProps> | null;
+  /** What sits directly above the study composer, or none. */
+  StudyLessonAids: ComponentType<StudyLessonProps> | null;
+  /** A column to the right of the study conversation, or none. */
+  StudySourcePanel: ComponentType<StudyLessonProps> | null;
 }
 
 export interface UiLayoutTokens {

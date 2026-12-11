@@ -4,7 +4,12 @@ import { useUiLayout } from "@/hooks/useUiLayout";
 import type { UiLayout } from "@/lib/ui-layout";
 import { modernSlots } from "./modern";
 import { studySlots } from "./study";
-import type { SidebarShellProps, UiLayoutSlots } from "./types";
+import type {
+  SidebarShellProps,
+  StudyLessonProps,
+  StudyOutlineProps,
+  UiLayoutSlots,
+} from "./types";
 
 const UI_LAYOUT_SLOTS: Record<UiLayout, UiLayoutSlots> = {
   modern: modernSlots,
@@ -30,4 +35,24 @@ export function LayoutPageBar() {
 export function LayoutLearningHome() {
   const { LearningHome } = useSlots();
   return <LearningHome />;
+}
+
+export function LayoutStudyOutline(props: StudyOutlineProps) {
+  const { StudyOutline } = useSlots();
+  return <StudyOutline {...props} />;
+}
+
+export function LayoutStudyLessonHead(props: StudyLessonProps) {
+  const { StudyLessonHead } = useSlots();
+  return StudyLessonHead ? <StudyLessonHead {...props} /> : null;
+}
+
+export function LayoutStudyLessonAids(props: StudyLessonProps) {
+  const { StudyLessonAids } = useSlots();
+  return StudyLessonAids ? <StudyLessonAids {...props} /> : null;
+}
+
+export function LayoutStudySourcePanel(props: StudyLessonProps) {
+  const { StudySourcePanel } = useSlots();
+  return StudySourcePanel ? <StudySourcePanel {...props} /> : null;
 }

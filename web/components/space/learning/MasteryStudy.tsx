@@ -65,7 +65,12 @@ import { topicDisplayName, type Translate } from "./format";
 
 
 import { ProgressRing } from "./ProgressRing";
-import { StudyOutline } from "./StudyOutline";
+import {
+  LayoutStudyLessonAids,
+  LayoutStudyLessonHead,
+  LayoutStudyOutline,
+  LayoutStudySourcePanel,
+} from "@/features/ui-layout/slots";
 
 const OUTLINE_STORAGE_KEY = "dt.mastery.outline";
 
@@ -616,6 +621,15 @@ export function MasteryStudy({
   const waypoint = currentWaypoint(topic, displayName, t);
   const completed = topic.map.counts.mastered;
   const total = topic.map.counts.total;
+  const lesson = {
+    topic,
+    pointId: waypoint.id,
+    pointName: waypoint.name,
+    mode: sessionMode,
+    messages: state.messages,
+    isStreaming: state.isStreaming,
+    onSend: submit,
+  };
 
   return (
     <main className="mastery-shell flex h-full min-h-0 flex-col overflow-hidden">
@@ -732,16 +746,19 @@ export function MasteryStudy({
             outlineOpen ? "w-[252px] px-5 py-5" : "w-9"
           }`}
         >
-          <StudyOutline
+          <LayoutStudyOutline
             topic={topic}
             currentPointId={waypoint.id}
             justMasteredId={celebration?.pointId ?? null}
             collapsed={!outlineOpen}
             onToggleCollapsed={toggleOutline}
+            messages={state.messages}
+            onSend={submit}
           />
         </aside>
 
         <section className="flex min-w-0 flex-1 flex-col bg-[var(--background)]">
+          <LayoutStudyLessonHead {...lesson} />
           <div className="relative min-h-0 flex-1">
             <div
               ref={messagesContainerRef}
@@ -917,6 +934,7 @@ export function MasteryStudy({
               ref={composerBoxRef}
               className="shrink-0 bg-[var(--background)]"
             >
+              <LayoutStudyLessonAids {...lesson} />
               <MasteryComposer
                 placeholder={t("Ask your tutor about “{{waypoint}}”…", {
                   waypoint: waypoint.name,
@@ -928,6 +946,7 @@ export function MasteryStudy({
             </div>
           )}
         </section>
+        <LayoutStudySourcePanel {...lesson} />
       </div>
 
       {celebration && (
